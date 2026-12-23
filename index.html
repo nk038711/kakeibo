@@ -3,28 +3,554 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1e293b" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="家計簿" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>家族家計簿（モック）</title>
+  <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="data:," />
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png" />
-  <link rel="manifest" href="./manifest.json" />
-  <title>家族家計簿</title>
-<style>
-body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 24px; background: #f8fafc; }
-.card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
-</style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #0f766e;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    header h1 { margin: 0; font-size: 16px; }
+    .month-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .month-bar button, .ghost-btn {
+      background: rgba(255,255,255,.14);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    main { max-width: 720px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+    }
+    .field { margin-bottom: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      border: 1px solid var(--line);
+      background: #f1f5f9;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .primary {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .cal-dow { font-size: 11px; color: var(--muted); padding: 4px 0; }
+    .cal-day {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 54px;
+      padding: 4px;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-day.selected { outline: 2px solid var(--accent); }
+    .cal-day .d { font-size: 11px; color: var(--muted); text-align: left; }
+    .cal-day .amt { font-size: 10px; font-weight: 700; color: var(--accent); word-break: break-all; }
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .list-item:last-child { border-bottom: 0; }
+    .meta { font-size: 12px; color: var(--muted); }
+    .amt-main { font-weight: 700; white-space: nowrap; }
+    .del-btn {
+      border: 0;
+      background: #fee2e2;
+      color: var(--danger);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      margin-left: 6px;
+    }
+    .tab-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: #fff;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 4px;
+      font-size: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #e6f4f1; color: var(--accent); font-weight: 700; }
+    .hidden { display: none; }
+    .toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
+    .small-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
-<div class="card">
-<h1>家族家計簿（PWAテスト）</h1>
-<p>Safariで「ホーム画面に追加」して、専用ウィンドウで開けるか確認してください。</p>
-</div>
-<script>
-if ("serviceWorker" in navigator) {
-navigator.serviceWorker.register("./sw.js");
-}
-</script>
+  <header>
+    <h1>家計簿（モック）</h1>
+    <div class="month-bar">
+      <button id="prevMonth" type="button">◀</button>
+      <span id="monthLabel">2026-12</span>
+      <button id="nextMonth" type="button">▶</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card summary">
+      <div class="kpi">
+        <div class="label">当月合計</div>
+        <div class="val" id="monthTotal">¥0</div>
+      </div>
+      <div class="kpi">
+        <div class="label">件数 / 支払者内訳</div>
+        <div class="val" id="payerSummary" style="font-size:13px; line-height:1.4;">-</div>
+      </div>
+    </section>
+
+    <!-- 1. 入力 -->
+    <section id="view-input" class="card">
+      <form id="entryForm">
+        <div class="grid-2">
+          <div class="field">
+            <label for="date">日付（いつ）</label>
+            <input id="date" type="date" required />
+          </div>
+          <div class="field">
+            <label for="amount">金額（円）</label>
+            <input id="amount" type="number" min="1" placeholder="1580" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="place">店・場所（どこで）</label>
+          <input id="place" type="text" placeholder="スーパー / Amazon / ドラッグストア" />
+          <div class="chips" id="placeChips"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="category">分類</label>
+            <select id="category">
+              <option>食費</option>
+              <option>日用品</option>
+              <option>外食</option>
+              <option>交通</option>
+              <option>住居・設備</option>
+              <option>子ども</option>
+              <option>その他</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="paidBy">支払者</label>
+            <select id="paidBy">
+              <option>自分</option>
+              <option>妻</option>
+              <option>共通</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="memo">内容・メモ</label>
+          <input id="memo" type="text" placeholder="牛乳・卵・洗剤など" />
+        </div>
+
+        <button class="primary" type="submit">支出を追加</button>
+      </form>
+    </section>
+
+    <!-- 2. カレンダー -->
+    <section id="view-calendar" class="card hidden">
+      <div class="cal-grid" id="calDow"></div>
+      <div class="cal-grid" id="calGrid" style="margin-top:4px;"></div>
+      <div style="margin-top:12px;">
+        <div class="meta" id="selectedDayLabel">日付をタップすると明細を表示</div>
+        <div id="dayList"></div>
+      </div>
+    </section>
+
+    <!-- 3. 一覧 -->
+    <section id="view-list" class="card hidden">
+      <div class="toolbar">
+        <select id="filterCategory">
+          <option value="">全分類</option>
+          <option>食費</option>
+          <option>日用品</option>
+          <option>外食</option>
+          <option>交通</option>
+          <option>住居・設備</option>
+          <option>子ども</option>
+          <option>その他</option>
+        </select>
+        <input id="filterKeyword" type="text" placeholder="店・メモ検索" />
+      </div>
+      <div id="allList"></div>
+      <div class="toolbar" style="margin-top:12px;">
+        <button class="small-btn" id="resetSample" type="button">サンプル初期化</button>
+      </div>
+    </section>
+
+    <!-- 4. グラフ -->
+    <section id="view-chart" class="card hidden">
+      <div class="meta" style="margin-bottom:8px;">分類別支出（当月）</div>
+      <canvas id="catChart" height="220"></canvas>
+      <div class="meta" style="margin:16px 0 8px;">日別支出推移（当月）</div>
+      <canvas id="dayChart" height="180"></canvas>
+    </section>
+  </main>
+
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-tab="input" type="button">入力</button>
+    <button class="tab-btn" data-tab="calendar" type="button">カレンダー</button>
+    <button class="tab-btn" data-tab="list" type="button">一覧</button>
+    <button class="tab-btn" data-tab="chart" type="button">グラフ</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "kakeibo_mock_entries_v1";
+    const SAMPLE_DATA = [
+      { id: "1", date: "2026-12-23", amount: 1580, place: "スーパー", category: "食費", paidBy: "妻", memo: "牛乳・卵・野菜" },
+      { id: "2", date: "2026-12-22", amount: 4200, place: "ドラッグストア", category: "日用品", paidBy: "自分", memo: "洗剤・ティッシュ" },
+      { id: "3", date: "2026-12-20", amount: 3680, place: "ファミレス", category: "外食", paidBy: "共通", memo: "家族ランチ" },
+      { id: "4", date: "2026-12-18", amount: 1240, place: "コンビニ", category: "交通", paidBy: "自分", memo: "コーヒー・ICチャージ" }
+    ];
+
+    let entries = loadEntries();
+    let currentMonth = "2026-12";
+    let selectedDay = null;
+    let catChart = null;
+    let dayChart = null;
+
+    function loadEntries() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(SAMPLE_DATA));
+          return [...SAMPLE_DATA];
+        }
+        return JSON.parse(raw);
+      } catch {
+        return [...SAMPLE_DATA];
+      }
+    }
+
+    function saveEntries() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }
+
+    function yen(n) {
+      return "¥" + Number(n || 0).toLocaleString("ja-JP");
+    }
+
+    function shiftMonth(delta) {
+      const [y, m] = currentMonth.split("-").map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      currentMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      selectedDay = null;
+      renderAll();
+    }
+
+    function monthEntries() {
+      return entries
+        .filter(e => e.date.startsWith(currentMonth))
+        .sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    function renderSummary(list) {
+      document.getElementById("monthLabel").textContent = currentMonth;
+      const total = list.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      document.getElementById("monthTotal").textContent = yen(total);
+
+      const byPayer = {};
+      list.forEach(e => { byPayer[e.paidBy] = (byPayer[e.paidBy] || 0) + Number(e.amount || 0); });
+      const payerText = Object.entries(byPayer).map(([k, v]) => `${k}:${yen(v)}`).join(" / ");
+      document.getElementById("payerSummary").textContent = `${list.length}件` + (payerText ? `\n${payerText}` : "");
+    }
+
+    function renderChips() {
+      const places = [...new Set(entries.map(e => e.place).filter(Boolean))].slice(0, 5);
+      const wrap = document.getElementById("placeChips");
+      wrap.innerHTML = "";
+      places.forEach(p => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.textContent = p;
+        b.onclick = () => { document.getElementById("place").value = p; };
+        wrap.appendChild(b);
+      });
+    }
+
+    function renderCalendar(list) {
+      const dows = ["日", "月", "火", "水", "木", "金", "土"];
+      document.getElementById("calDow").innerHTML = dows.map(d => `<div class="cal-dow">${d}</div>`).join("");
+
+      const [y, m] = currentMonth.split("-").map(Number);
+      const firstDow = new Date(y, m - 1, 1).getDay();
+      const daysInMonth = new Date(y, m, 0).getDate();
+
+      const sums = {};
+      list.forEach(e => { sums[e.date] = (sums[e.date] || 0) + Number(e.amount || 0); });
+
+      const grid = document.getElementById("calGrid");
+      grid.innerHTML = "";
+      for (let i = 0; i < firstDow; i++) {
+        grid.innerHTML += `<div class="cal-day empty"></div>`;
+      }
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${currentMonth}-${String(day).padStart(2, "0")}`;
+        const amt = sums[dateStr] || 0;
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "cal-day" + (selectedDay === dateStr ? " selected" : "");
+        cell.innerHTML = `<span class="d">${day}</span><span class="amt">${amt ? yen(amt) : ""}</span>`;
+        cell.onclick = () => { selectedDay = dateStr; renderCalendar(list); };
+        grid.appendChild(cell);
+      }
+
+      const dayListEl = document.getElementById("dayList");
+      const labelEl = document.getElementById("selectedDayLabel");
+      if (!selectedDay) {
+        labelEl.textContent = "日付をタップすると明細を表示";
+        dayListEl.innerHTML = "";
+        return;
+      }
+      const dayItems = list.filter(e => e.date === selectedDay);
+      labelEl.textContent = `${selectedDay} の明細（${dayItems.length}件）`;
+      dayListEl.innerHTML = dayItems.length ? dayItems.map(itemRowHtml).join("") : `<div class="meta" style="padding:8px 0;">支出なし</div>`;
+      bindDeleteButtons();
+    }
+
+    function itemRowHtml(e) {
+      return `
+        <div class="list-item">
+          <div>
+            <div><strong>${escapeHtml(e.category)}</strong> ・ ${escapeHtml(e.place || "場所未入力")}</div>
+            <div class="meta">${e.date} / ${escapeHtml(e.paidBy)}${e.memo ? " / " + escapeHtml(e.memo) : ""}</div>
+          </div>
+          <div style="display:flex;align-items:center;">
+            <span class="amt-main">${yen(e.amount)}</span>
+            <button class="del-btn" data-id="${e.id}" type="button">削除</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderList(list) {
+      const cat = document.getElementById("filterCategory").value;
+      const kw = document.getElementById("filterKeyword").value.trim().toLowerCase();
+      const filtered = list.filter(e => {
+        if (cat && e.category !== cat) return false;
+        if (kw && !`${e.place} ${e.memo} ${e.category}`.toLowerCase().includes(kw)) return false;
+        return true;
+      });
+      document.getElementById("allList").innerHTML =
+        filtered.length ? filtered.map(itemRowHtml).join("") : `<div class="meta">該当する明細がありません</div>`;
+      bindDeleteButtons();
+    }
+
+    function renderCharts(list) {
+      if (typeof Chart === "undefined") return;
+      const byCat = {};
+      list.forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount || 0); });
+
+      const catCtx = document.getElementById("catChart");
+      if (catChart) catChart.destroy();
+      catChart = new Chart(catCtx, {
+        type: "doughnut",
+        data: {
+          labels: Object.keys(byCat),
+          datasets: [{ data: Object.values(byCat) }]
+        }
+      });
+
+      const [y, m] = currentMonth.split("-").map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const labels = Array.from({ length: daysInMonth }, (_, i) => String(i + 1));
+      const daySums = Array(daysInMonth).fill(0);
+      list.forEach(e => {
+        const d = Number(e.date.split("-")[2]);
+        if (d >= 1 && d <= daysInMonth) daySums[d - 1] += Number(e.amount || 0);
+      });
+
+      const dayCtx = document.getElementById("dayChart");
+      if (dayChart) dayChart.destroy();
+      dayChart = new Chart(dayCtx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{ label: "日別支出", data: daySums }]
+        },
+        options: { plugins: { legend: { display: false } } }
+      });
+    }
+
+    function bindDeleteButtons() {
+      document.querySelectorAll(".del-btn").forEach(btn => {
+        btn.onclick = () => {
+          entries = entries.filter(e => e.id !== btn.dataset.id);
+          saveEntries();
+          renderAll();
+        };
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function renderAll() {
+      const list = monthEntries();
+      renderSummary(list);
+      renderChips();
+      renderCalendar(list);
+      renderList(list);
+      if (!document.getElementById("view-chart").classList.contains("hidden")) {
+        renderCharts(list);
+      }
+    }
+
+    document.getElementById("date").value = "2026-12-23";
+    document.getElementById("prevMonth").onclick = () => shiftMonth(-1);
+    document.getElementById("nextMonth").onclick = () => shiftMonth(1);
+    document.getElementById("filterCategory").onchange = renderAll;
+    document.getElementById("filterKeyword").oninput = renderAll;
+    document.getElementById("resetSample").onclick = () => {
+      entries = [...SAMPLE_DATA];
+      saveEntries();
+      renderAll();
+    };
+
+    document.getElementById("entryForm").onsubmit = (e) => {
+      e.preventDefault();
+      const item = {
+        id: String(Date.now()),
+        date: document.getElementById("date").value,
+        amount: Number(document.getElementById("amount").value),
+        place: document.getElementById("place").value.trim(),
+        category: document.getElementById("category").value,
+        paidBy: document.getElementById("paidBy").value,
+        memo: document.getElementById("memo").value.trim()
+      };
+      entries.push(item);
+      saveEntries();
+      document.getElementById("amount").value = "";
+      document.getElementById("memo").value = "";
+      currentMonth = item.date.slice(0, 7);
+      renderAll();
+    };
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        ["input", "calendar", "list", "chart"].forEach(name => {
+          document.getElementById("view-" + name).classList.toggle("hidden", name !== tab);
+        });
+        if (tab === "chart") renderCharts(monthEntries());
+      };
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    renderAll();
+  </script>
 </body>
 </html>
