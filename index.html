@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="家計簿" />
+  <link rel="icon" href="data:," />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>家族家計簿</title>
+<style>
+body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 24px; background: #f8fafc; }
+.card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+</style>
+</head>
+<body>
+<div class="card">
+<h1>家族家計簿（PWAテスト）</h1>
+<p>Safariで「ホーム画面に追加」して、専用ウィンドウで開けるか確認してください。</p>
+</div>
+<script>
+if ("serviceWorker" in navigator) {
+navigator.serviceWorker.register("./sw.js");
+}
+</script>
+</body>
+</html>

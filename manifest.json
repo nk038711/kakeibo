@@ -1,0 +1,20 @@
+{
+"name": "家族家計簿",
+"short_name": "家計簿",
+"start_url": "./",
+"display": "standalone",
+"background_color": "#f8fafc",
+"theme_color": "#0f172a",
+"icons": [
+{
+ "src": "./icon-128.png",
+ "sizes": "128x128",
+ "type": "image/png"
+},
+ {
+ "src": "/icon-512.png",
+ "sizes": "512x512",
+ "type": "image/png"
+}
+]
+}
