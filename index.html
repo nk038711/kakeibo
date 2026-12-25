@@ -84,3 +84,453 @@
       border: 1px solid var(--border); /* 枠線 */
       border-radius: 8px; /* 角丸 */
       padding: 10px; /* 押しやすい内側の余白 */
+      font-size: 15px; /* 文字サイズ */
+      background: #fff; /* 白背景 */
+      color: var(--text); /* 文字色 */
+    } /* input等の閉じ */
+    .summary { display: flex; justify-content: space-between; align-items: baseline; } /* 月合計と月選択を左右に配置 */
+    .total { font-size: 24px; font-weight: 700; } /* 月合計金額を大きく太字にする */
+    .error { color: var(--danger); font-size: 13px; margin-top: 8px; } /* エラー文を赤く表示 */
+    .status { font-size: 12px; color: var(--muted); } /* 同期状態や空メッセージの見た目 */
+    .entry-item { /* 明細1件分の行 */
+      display: flex; /* 左に内容、右に金額と削除ボタンを横並び */
+      justify-content: space-between; /* 左右に広げる */
+      align-items: center; /* 上下中央揃え */
+      gap: 12px; /* 要素間の隙間 */
+      padding: 12px 0; /* 上下の余白 */
+      border-bottom: 1px solid var(--border); /* 下の区切り線 */
+    } /* .entry-item の閉じ */
+    .entry-item:last-child { border-bottom: none; } /* 一番下の行だけ区切り線を消す */
+    .entry-meta { font-size: 12px; color: var(--muted); } /* 日付・カテゴリ等の補足文字 */
+    .entry-amount { font-weight: 700; white-space: nowrap; } /* 金額を太字・改行なしにする */
+    .calendar-grid { /* カレンダー全体のマス目 */
+      display: grid; /* グリッドレイアウト */
+      grid-template-columns: repeat(7, 1fr); /* 曜日ごとに7列均等 */
+      gap: 4px; /* マス同士の隙間 */
+      text-align: center; /* 中央寄せ */
+    } /* .calendar-grid の閉じ */
+    .cal-head { font-size: 12px; color: var(--muted); padding: 4px 0; } /* 曜日見出し */
+    .cal-day { /* 日付マス1つ分 */
+      border: 1px solid var(--border); /* 枠線 */
+      border-radius: 8px; /* 角丸 */
+      min-height: 58px; /* 最低の高さを確保 */
+      padding: 4px; /* 内側余白 */
+      font-size: 12px; /* 日付の文字サイズ */
+      background: #fff; /* 白背景 */
+      text-align: left; /* 左寄せ */
+      cursor: pointer; /* 押せることを示すカーソル */
+    } /* .cal-day の閉じ */
+    .cal-day.selected { outline: 2px solid var(--accent); } /* 選択中の日付を太枠で強調 */
+    .cal-sum { font-size: 10px; color: #0f766e; font-weight: 600; margin-top: 2px; word-break: break-all; } /* マス内の日別合計金額 */
+    .tabs { /* 画面下部の固定タブバー */
+      position: fixed; /* 画面に固定 */
+      left: 0; right: 0; bottom: 0; /* 一番下に横幅いっぱいで配置 */
+      background: #fff; /* 白背景 */
+      border-top: 1px solid var(--border); /* 上に区切り線 */
+      display: grid; /* グリッドレイアウト */
+      grid-template-columns: repeat(4, 1fr); /* 4タブを均等に配置 */
+      z-index: 20; /* 手前に表示 */
+    } /* .tabs の閉じ */
+    .tab-btn { /* 下部タブのボタン */
+      border: none; /* 枠線なし */
+      background: transparent; /* 背景透明 */
+      padding: 10px 4px 14px; /* タップしやすい余白 */
+      font-size: 12px; /* 文字サイズ */
+      color: var(--muted); /* 非選択時の文字色 */
+      cursor: pointer; /* 指アイコン */
+    } /* .tab-btn の閉じ */
+    .tab-btn.active { color: var(--text); font-weight: 700; } /* 選択中のタブを濃く太字にする */
+    .hidden { display: none !important; } /* 要素を完全に非表示にする共通クラス */
+  </style> <!-- CSS終了 -->
+</head> <!-- head終了 -->
+<body> <!-- 画面に表示される本文開始 -->
+  <header> <!-- 上部ヘッダー -->
+    <h1>家族家計簿</h1> <!-- タイトル表示 -->
+    <div id="userBar" class="user-bar hidden"> <!-- ログイン中だけ表示されるユーザー情報バー -->
+      <span id="userEmail"></span> <!-- ログイン中のメールアドレスを表示する場所 -->
+      <button id="logoutBtn" class="btn" type="button">ログアウト</button> <!-- ログアウトボタン -->
+    </div> <!-- userBar終了 -->
+  </header> <!-- header終了 -->
+
+  <main class="container"> <!-- メインコンテンツ領域 -->
+    <!-- ログイン画面 --> <!-- コメント：未ログイン時に見せるセクション -->
+    <section id="loginView" class="card"> <!-- ログインフォームのカード -->
+      <h2 style="margin:0 0 12px;font-size:16px;">家族ログイン</h2> <!-- 見出し -->
+      <form id="loginForm" class="grid"> <!-- ログイン送信フォーム -->
+        <div> <!-- メール入力のまとまり -->
+          <label for="loginEmail">メールアドレス</label> <!-- ラベル -->
+          <input id="loginEmail" type="email" autocomplete="username" required /> <!-- メールアドレス入力欄（必須） -->
+        </div> <!-- div終了 -->
+        <div> <!-- パスワード入力のまとまり -->
+          <label for="loginPassword">パスワード</label> <!-- ラベル -->
+          <input id="loginPassword" type="password" autocomplete="current-password" required /> <!-- パスワード入力欄（必須） -->
+        </div> <!-- div終了 -->
+        <button class="btn btn-primary" type="submit">ログイン</button> <!-- ログイン実行ボタン -->
+      </form> <!-- loginForm終了 -->
+      <div id="loginError" class="error"></div> <!-- ログイン失敗時のエラー表示場所 -->
+    </section> <!-- loginView終了 -->
+
+    <!-- アプリ本体 --> <!-- コメント：ログイン後に見せるセクション -->
+    <section id="appView" class="hidden"> <!-- 初期状態は非表示 -->
+      <div class="card summary"> <!-- 上部の月合計＆月切替カード -->
+        <div> <!-- 左側：同期状態と合計 -->
+          <div class="status" id="syncStatus">同期中...</div> <!-- 「同期済み」等のステータス表示 -->
+          <div class="total" id="monthTotal">¥0</div> <!-- 選択月の合計金額 -->
+        </div> <!-- div終了 -->
+        <div> <!-- 右側：月ピッカー -->
+          <input id="monthPicker" type="month" /> <!-- 表示する年月を選ぶ入力欄 -->
+        </div> <!-- div終了 -->
+      </div> <!-- summaryカード終了 -->
+
+      <!-- 1. 入力 --> <!-- コメント：支出入力タブの中身 -->
+      <div id="tab-input" class="card"> <!-- 入力カード -->
+        <h2 style="margin:0 0 12px;font-size:16px;">支出を入力</h2> <!-- 見出し -->
+        <form id="entryForm" class="grid"> <!-- 支出登録フォーム -->
+          <div class="grid grid-2"> <!-- 日付と金額を2列に並べる -->
+            <div> <!-- 日付 -->
+              <label for="date">日付</label> <!-- ラベル -->
+              <input id="date" type="date" required /> <!-- 日付入力欄（必須） -->
+            </div> <!-- div終了 -->
+            <div> <!-- 金額 -->
+              <label for="amount">金額（円）</label> <!-- ラベル -->
+              <input id="amount" type="number" min="1" step="1" required /> <!-- 金額入力欄（1円以上の整数） -->
+            </div> <!-- div終了 -->
+          </div> <!-- 2列終了 -->
+          <div class="grid grid-2"> <!-- カテゴリと支払った人を2列に並べる -->
+            <div> <!-- カテゴリ -->
+              <label for="category">カテゴリ</label> <!-- ラベル -->
+              <select id="category"> <!-- カテゴリ選択プルダウン -->
+                <option value="食費">食費</option> <!-- 選択肢：食費 -->
+                <option value="日用品">日用品</option> <!-- 選択肢：日用品 -->
+                <option value="外食">外食</option> <!-- 選択肢：外食 -->
+                <option value="交通・車">交通・車</option> <!-- 選択肢：交通・車 -->
+                <option value="光熱費">光熱費</option> <!-- 選択肢：光熱費 -->
+                <option value="子ども">子ども</option> <!-- 選択肢：子ども -->
+                <option value="その他">その他</option> <!-- 選択肢：その他 -->
+              </select> <!-- select終了 -->
+            </div> <!-- div終了 -->
+            <div> <!-- 支払った人 -->
+              <label for="paidBy">支払った人</label> <!-- ラベル -->
+              <select id="paidBy"> <!-- 支払者選択プルダウン -->
+                <option value="自分">自分</option> <!-- 選択肢：自分 -->
+                <option value="妻">妻</option> <!-- 選択肢：妻 -->
+                <option value="共通">共通</option> <!-- 選択肢：共通 -->
+              </select> <!-- select終了 -->
+            </div> <!-- div終了 -->
+          </div> <!-- 2列終了 -->
+          <div> <!-- 店名・場所 -->
+            <label for="place">店名・場所</label> <!-- ラベル -->
+            <input id="place" type="text" placeholder="スーパー、ドラッグストアなど" /> <!-- 任意入力 -->
+          </div> <!-- div終了 -->
+          <div> <!-- メモ -->
+            <label for="memo">メモ</label> <!-- ラベル -->
+            <input id="memo" type="text" placeholder="任意" /> <!-- 任意入力 -->
+          </div> <!-- div終了 -->
+          <button class="btn btn-primary" type="submit">保存して同期</button> <!-- Firestoreへ送信するボタン -->
+        </form> <!-- entryForm終了 -->
+        <div id="formError" class="error"></div> <!-- 保存・読込エラーの表示場所 -->
+      </div> <!-- tab-input終了 -->
+
+      <!-- 2. カレンダー --> <!-- コメント：カレンダー表示タブ -->
+      <div id="tab-calendar" class="card hidden"> <!-- 初期状態は非表示 -->
+        <h2 style="margin:0 0 12px;font-size:16px;">日別カレンダー</h2> <!-- 見出し -->
+        <div id="calendarGrid" class="calendar-grid"></div> <!-- JSでカレンダーマスを生成する場所 -->
+        <div id="selectedDayList" style="margin-top:12px;"></div> <!-- 選んだ日の明細を表示する場所 -->
+      </div> <!-- tab-calendar終了 -->
+
+      <!-- 3. 一覧 --> <!-- コメント：明細一覧タブ -->
+      <div id="tab-list" class="card hidden"> <!-- 初期状態は非表示 -->
+        <h2 style="margin:0 0 12px;font-size:16px;">明細一覧</h2> <!-- 見出し -->
+        <div id="entryList"></div> <!-- JSで明細行を生成する場所 -->
+      </div> <!-- tab-list終了 -->
+
+      <!-- 4. グラフ --> <!-- コメント：カテゴリ別グラフタブ -->
+      <div id="tab-chart" class="card hidden"> <!-- 初期状態は非表示 -->
+        <h2 style="margin:0 0 12px;font-size:16px;">カテゴリ別グラフ</h2> <!-- 見出し -->
+        <canvas id="categoryChart" height="240"></canvas> <!-- Chart.jsがドーナツグラフを描くキャンバス -->
+      </div> <!-- tab-chart終了 -->
+    </section> <!-- appView終了 -->
+  </main> <!-- main終了 -->
+
+  <nav id="bottomNav" class="tabs hidden"> <!-- ログイン後に表示される下部タブメニュー -->
+    <button class="tab-btn active" data-tab="input" type="button">入力</button> <!-- 入力タブ切替ボタン -->
+    <button class="tab-btn" data-tab="calendar" type="button">カレンダー</button> <!-- カレンダータブ切替ボタン -->
+    <button class="tab-btn" data-tab="list" type="button">一覧</button> <!-- 一覧タブ切替ボタン -->
+    <button class="tab-btn" data-tab="chart" type="button">グラフ</button> <!-- グラフタブ切替ボタン -->
+  </nav> <!-- nav終了 -->
+
+  <script type="module"> // ESモジュール形式でJavaScriptを実行
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js"; // Firebase初期化関数を読み込み
+    import { // Firebase Authenticationの機能を読み込み
+      getAuth, // Authインスタンス取得
+      onAuthStateChanged, // ログイン状態の変化を監視
+      signInWithEmailAndPassword, // メール/パスワードでログイン
+      signOut // ログアウト
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js"; // Auth SDKのCDN URL
+    import { // Firestoreの機能を読み込み
+      getFirestore, // Firestoreインスタンス取得
+      collection, // コレクション（entries）を参照
+      addDoc, // 新規ドキュメントを追加
+      deleteDoc, // ドキュメントを削除
+      doc, // 個別ドキュメントを参照
+      onSnapshot, // リアルタイム監視を開始
+      query, // 検索条件（並び順など）を組み立て
+      orderBy, // 並び順を指定
+      serverTimestamp // サーバー時刻を自動付与
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js"; // Firestore SDKのCDN URL
+
+    const firebaseConfig = { // Firebaseコンソールからコピーした接続設定
+      apiKey: "AIzaSyCBBylgGB0QWYECv6i5YCLcZH3mLjtpVVE", // Web APIキー
+      authDomain: "kakeibo-b2772.firebaseapp.com", // 認証用ドメイン
+      projectId: "kakeibo-b2772", // FirebaseプロジェクトID
+      storageBucket: "kakeibo-b2772.firebasestorage.app", // ストレージバケット名
+      messagingSenderId: "165083905597", // メッセージング送信ID
+      appId: "1:165083905597:web:6e3adca4f24ed9f3227454", // WebアプリID
+      measurementId: "G-E9R0SK6ZFR" // アナリティクス計測ID
+    }; // 設定オブジェクト終了
+
+    const app = initializeApp(firebaseConfig); // Firebaseアプリを初期化
+    const auth = getAuth(app); // 認証機能を使えるようにする
+    const db = getFirestore(app); // Firestoreデータベースを使えるようにする
+
+    const loginView = document.getElementById("loginView"); // ログイン画面の要素を取得
+    const appView = document.getElementById("appView"); // アプリ本体の要素を取得
+    const bottomNav = document.getElementById("bottomNav"); // 下部タブの要素を取得
+    const userBar = document.getElementById("userBar"); // ユーザーバーの要素を取得
+    const userEmailEl = document.getElementById("userEmail"); // メール表示欄の要素を取得
+    const loginForm = document.getElementById("loginForm"); // ログインフォームの要素を取得
+    const loginError = document.getElementById("loginError"); // ログインエラー表示欄を取得
+    const logoutBtn = document.getElementById("logoutBtn"); // ログアウトボタンを取得
+    const syncStatus = document.getElementById("syncStatus"); // 同期状態表示欄を取得
+    const monthPicker = document.getElementById("monthPicker"); // 月選択欄を取得
+    const entryForm = document.getElementById("entryForm"); // 支出入力フォームを取得
+    const formError = document.getElementById("formError"); // フォームエラー表示欄を取得
+
+    const todayStr = new Date().toISOString().slice(0, 10); // 今日の日付を「YYYY-MM-DD」形式にする
+    document.getElementById("date").value = todayStr; // 支出入力の日付初期値を今日にする
+    monthPicker.value = todayStr.slice(0, 7); // 月選択の初期値を今月（YYYY-MM）にする
+
+    let allEntries = []; // Firestoreから取得した全明細を保持する配列
+    let selectedDate = todayStr; // カレンダーで選択中の日付
+    let unsubscribeEntries = null; // リアルタイム監視を解除するための関数を保持
+    let chartInstance = null; // Chart.jsのグラフ実体を保持（再描画時の破棄用）
+
+    const yen = (n) => "¥" + Number(n || 0).toLocaleString("ja-JP"); // 数値を「¥1,234」形式に変換する関数
+
+    loginForm.addEventListener("submit", async (e) => { // ログインボタンが押された時の処理
+      e.preventDefault(); // フォーム送信によるページリロードを止める
+      loginError.textContent = ""; // 前回のエラー表示をクリア
+      const email = document.getElementById("loginEmail").value.trim(); // 入力されたメール（前後空白除去）
+      const password = document.getElementById("loginPassword").value; // 入力されたパスワード
+      try { // ログイン処理を試す
+        await signInWithEmailAndPassword(auth, email, password); // Firebaseでメール/パスワードログイン
+      } catch (err) { // 失敗した時
+        loginError.textContent = "ログインに失敗しました: " + err.message; // エラー内容を表示
+      } // try-catch終了
+    }); // loginFormイベント終了
+
+    logoutBtn.addEventListener("click", async () => { // ログアウトボタンが押された時の処理
+      if (unsubscribeEntries) { // リアルタイム監視中なら
+        unsubscribeEntries(); // 監視を解除する
+        unsubscribeEntries = null; // 変数を空に戻す
+      } // if終了
+      await signOut(auth); // Firebaseからサインアウト
+    }); // logoutBtnイベント終了
+
+    onAuthStateChanged(auth, (user) => { // ログイン状態が変わった時（初回起動時も含む）に実行
+      if (!user) { // 未ログインの場合
+        allEntries = []; // メモリ上の明細を空にする
+        loginView.classList.remove("hidden"); // ログイン画面を表示
+        appView.classList.add("hidden"); // アプリ本体を非表示
+        bottomNav.classList.add("hidden"); // 下部タブを非表示
+        userBar.classList.add("hidden"); // ユーザーバーを非表示
+        return; // ここで処理を終える
+      } // if終了
+      loginView.classList.add("hidden"); // ログイン済みならログイン画面を隠す
+      appView.classList.remove("hidden"); // アプリ本体を表示
+      bottomNav.classList.remove("hidden"); // 下部タブを表示
+      userBar.classList.remove("hidden"); // ユーザーバーを表示
+      userEmailEl.textContent = user.email || ""; // ヘッダーにログイン中メールを表示
+
+      if (unsubscribeEntries) unsubscribeEntries(); // 既存の監視があれば二重登録を防ぐため解除
+      const q = query(collection(db, "entries"), orderBy("date", "desc")); // entriesを日付の新しい順で取得するクエリ
+      unsubscribeEntries = onSnapshot( // リアルタイム同期を開始
+        q, // 監視対象のクエリ
+        (snap) => { // データが更新された時の処理
+          allEntries = snap.docs.map((d) => ({ id: d.id, ...d.data() })); // ドキュメントIDと中身を配列に変換
+          syncStatus.textContent = snap.metadata.hasPendingWrites ? "送信待ち..." : "同期済み"; // 同期状態を表示
+          renderAll(); // 画面全体を再描画
+        }, // 成功コールバック終了
+        (err) => { // 権限エラー等で失敗した時
+          syncStatus.textContent = "同期エラー"; // ステータス表示を更新
+          formError.textContent = "Firestoreの読み込みに失敗しました: " + err.message; // エラー文を表示
+        } // エラーコールバック終了
+      ); // onSnapshot終了
+    }); // onAuthStateChanged終了
+
+    entryForm.addEventListener("submit", async (e) => { // 支出の「保存して同期」が押された時の処理
+      e.preventDefault(); // ページリロードを止める
+      formError.textContent = ""; // エラー表示をクリア
+      const user = auth.currentUser; // 現在ログイン中のユーザーを取得
+      if (!user) return; // 未ログインなら何もしない
+
+      const payload = { // Firestoreに保存する1件分のデータを作成
+        date: document.getElementById("date").value, // 日付
+        amount: Number(document.getElementById("amount").value), // 金額を数値に変換
+        category: document.getElementById("category").value, // カテゴリ
+        paidBy: document.getElementById("paidBy").value, // 支払った人
+        place: document.getElementById("place").value.trim(), // 店名（前後空白除去）
+        memo: document.getElementById("memo").value.trim(), // メモ（前後空白除去）
+        createdByUid: user.uid, // 登録した人のFirebase UIDを記録
+        createdAt: serverTimestamp() // サーバー側の登録日時を記録
+      }; // payload終了
+
+      try { // 保存処理を試す
+        await addDoc(collection(db, "entries"), payload); // entriesコレクションに新規追加
+        document.getElementById("amount").value = ""; // 入力後に金額欄を空にする
+        document.getElementById("place").value = ""; // 入力後に店名欄を空にする
+        document.getElementById("memo").value = ""; // 入力後にメモ欄を空にする
+      } catch (err) { // 保存に失敗した時
+        formError.textContent = "保存に失敗しました: " + err.message; // エラー文を表示
+      } // try-catch終了
+    }); // entryFormイベント終了
+
+    monthPicker.addEventListener("change", renderAll); // 月を変更したら画面全体を再描画
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => { // 4つの下部タブそれぞれにイベント設定
+      btn.addEventListener("click", () => { // タブがタップされた時
+        const target = btn.dataset.tab; // どのタブか（input/calendar/list/chart）を取得
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn)); // 押したタブだけ強調
+        ["input", "calendar", "list", "chart"].forEach((name) => { // 各画面カードを確認
+          document.getElementById("tab-" + name).classList.toggle("hidden", name !== target); // 対象以外は非表示
+        }); // forEach終了
+        if (target === "chart") renderChart(); // グラフタブを開いたタイミングでグラフを描画
+      }); // clickイベント終了
+    }); // タブ設定終了
+
+    function getMonthEntries() { // 選択中の月の明細だけ絞り込む関数
+      const ym = monthPicker.value; // 例: "2026-12"
+      return allEntries.filter((item) => (item.date || "").startsWith(ym)); // 日付がその年月で始まるものだけ返す
+    } // getMonthEntries終了
+
+    function renderAll() { // 月合計・一覧・カレンダー（・表示中ならグラフ）を更新する関数
+      const monthEntries = getMonthEntries(); // 今月分の明細を取得
+      const total = monthEntries.reduce((sum, item) => sum + Number(item.amount || 0), 0); // 金額を合計
+      document.getElementById("monthTotal").textContent = yen(total); // 月合計を表示
+      renderList(monthEntries); // 一覧タブを更新
+      renderCalendar(monthEntries); // カレンダータブを更新
+      if (!document.getElementById("tab-chart").classList.contains("hidden")) { // グラフタブが表示中なら
+        renderChart(); // グラフも更新
+      } // if終了
+    } // renderAll終了
+
+    function renderList(entries) { // 明細一覧を描画する関数
+      const container = document.getElementById("entryList"); // 一覧の親要素を取得
+      if (!entries.length) { // 明細が0件なら
+        container.innerHTML = '<div class="status">この月の明細はありません。</div>'; // 空メッセージを表示
+        return; // 処理終了
+      } // if終了
+      container.innerHTML = ""; // 一旦中身をリセット
+      entries.forEach((item) => { // 1件ずつ行を作る
+        const row = document.createElement("div"); // 行のdivを作成
+        row.className = "entry-item"; // CSSクラスを付与
+        row.innerHTML = ` // 行のHTMLを組み立て
+          <div>
+            <div><strong>${item.place || item.category || "支出"}</strong></div>
+            <div class="entry-meta">${item.date || ""} · ${item.category || ""} · ${item.paidBy || ""}${item.memo ? " · " + item.memo : ""}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="entry-amount">${yen(item.amount)}</span>
+            <button class="btn btn-danger" type="button" data-id="${item.id}">削除</button>
+          </div>
+        `; // HTMLテンプレート終了
+        row.querySelector("button").addEventListener("click", async () => { // 削除ボタンが押された時
+          await deleteDoc(doc(db, "entries", item.id)); // Firestoreから該当ドキュメントを削除
+        }); // 削除イベント終了
+        container.appendChild(row); // 一覧に追加
+      }); // forEach終了
+    } // renderList終了
+
+    function renderCalendar(entries) { // 日別カレンダーを描画する関数
+      const [y, m] = monthPicker.value.split("-").map(Number); // 選択中の年と月を数値で取得
+      const grid = document.getElementById("calendarGrid"); // カレンダー枠を取得
+      grid.innerHTML = ""; // 中身をリセット
+      ["日", "月", "火", "水", "木", "金", "土"].forEach((d) => { // 曜日ヘッダーを作成
+        const h = document.createElement("div"); // 曜日用のdiv
+        h.className = "cal-head"; // 見た目クラス付与
+        h.textContent = d; // 曜日文字をセット
+        grid.appendChild(h); // グリッドに追加
+      }); // 曜日ヘッダー終了
+
+      const firstDay = new Date(y, m - 1, 1).getDay(); // 月初1日の曜日（0=日曜〜6=土曜）
+      const lastDate = new Date(y, m, 0).getDate(); // その月の最終日（28〜31）
+
+      for (let i = 0; i < firstDay; i++) { // 1日より前の空白マスを埋める
+        grid.appendChild(document.createElement("div")); // 空divを追加
+      } // for終了
+
+      const sums = {}; // 日付ごとの合計金額をためるオブジェクト
+      entries.forEach((item) => { // 月内の明細を集計
+        sums[item.date] = (sums[item.date] || 0) + Number(item.amount || 0); // 日付キーに加算
+      }); // forEach終了
+
+      for (let day = 1; day <= lastDate; day++) { // 1日〜最終日までマスを作る
+        const dateStr = `${y}-${String(m).padStart(2, "0")}-${String(day).padStart(2, "0")}`; // YYYY-MM-DD形式に整形
+        const cell = document.createElement("button"); // 日付マスのボタンを作成
+        cell.type = "button"; // submit扱いにならないよう指定
+        cell.className = "cal-day" + (dateStr === selectedDate ? " selected" : ""); // 選択日なら強調クラス付与
+        cell.innerHTML = `<div>${day}</div>${sums[dateStr] ? `<div class="cal-sum">${yen(sums[dateStr])}</div>` : ""}`; // 日付と合計を表示
+        cell.addEventListener("click", () => { // 日付マスを押した時
+          selectedDate = dateStr; // 選択日を更新
+          renderCalendar(entries); // 強調枠を更新するため再描画
+          renderSelectedDay(entries); // 下部の日別明細を更新
+        }); // clickイベント終了
+        grid.appendChild(cell); // カレンダーに追加
+      } // for終了
+      renderSelectedDay(entries); // 初回・更新時にも選択日の明細を表示
+    } // renderCalendar終了
+
+    function renderSelectedDay(entries) { // カレンダー下で選んだ日の明細を表示する関数
+      const list = document.getElementById("selectedDayList"); // 表示領域を取得
+      const dayEntries = entries.filter((item) => item.date === selectedDate); // 選択日と一致する明細だけ抽出
+      if (!dayEntries.length) { // 0件の場合
+        list.innerHTML = `<div class="status">${selectedDate} の明細はありません。</div>`; // 空メッセージ
+        return; // 処理終了
+      } // if終了
+      list.innerHTML = `<div class="status" style="margin-bottom:6px;">${selectedDate} の明細</div>` + // 見出し＋明細HTML
+        dayEntries.map((i) => `<div class="entry-item"><span>${i.place || i.category}（${i.paidBy || ""}）</span><strong>${yen(i.amount)}</strong></div>`).join(""); // 各行を連結
+    } // renderSelectedDay終了
+
+    function renderChart() { // カテゴリ別のドーナツグラフを描く関数
+      const entries = getMonthEntries(); // 今月分の明細を取得
+      const totals = {}; // カテゴリごとの合計を入れるオブジェクト
+      entries.forEach((item) => { // 集計ループ
+        const key = item.category || "その他"; // カテゴリ名がなければ「その他」
+        totals[key] = (totals[key] || 0) + Number(item.amount || 0); // カテゴリ別に加算
+      }); // forEach終了
+      const labels = Object.keys(totals); // グラフのラベル（カテゴリ名）配列
+      const values = Object.values(totals); // グラフの値（合計金額）配列
+      const ctx = document.getElementById("categoryChart"); // 描画先canvas要素を取得
+
+      if (chartInstance) chartInstance.destroy(); // 前回のグラフが残っていれば破棄して重ね描きを防ぐ
+      chartInstance = new Chart(ctx, { // 新しいChart.jsインスタンスを作成
+        type: "doughnut", // ドーナツグラフを指定
+        data: { // グラフのデータ設定
+          labels: labels.length ? labels : ["データなし"], // データ0件時は「データなし」
+          datasets: [{ // データセット配列
+            data: values.length ? values : [1], // 0件時はダミーの1で枠だけ表示
+            backgroundColor: ["#0f172a", "#0f766e", "#d97706", "#2563eb", "#dc2626", "#7c3aed", "#64748b"] // 各カテゴリの色
+          }] // datasets終了
+        }, // data終了
+        options: { responsive: true, plugins: { legend: { position: "bottom" } } } // 画面幅追従＆凡例を下表示
+      }); // new Chart終了
+    } // renderChart終了
+
+    if ("serviceWorker" in navigator) { // ブラウザがService Workerに対応しているか確認
+      window.addEventListener("load", () => { // ページの読み込み完了後に実行
+        navigator.serviceWorker.register("./sw.js").catch(() => {}); // オフライン/PWA用のsw.jsを登録（エラーは無視）
+      }); // loadイベント終了
+    } // if終了
+  </script> <!-- JavaScript終了 -->
+</body> <!-- body終了 -->
+</html> <!-- HTML文書終了 -->
