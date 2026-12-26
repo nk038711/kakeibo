@@ -1,637 +1,870 @@
-<!DOCTYPE html> <!-- HTML5文書であることを宣言 -->
-<html lang="ja"> <!-- ページの言語を日本語に指定 -->
-<head> <!-- ページの設定や外部ファイルを読み込む領域 -->
-  <meta charset="UTF-8" /> <!-- 文字化けを防ぐため文字コードをUTF-8に設定 -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- スマホ画面幅に合わせて表示倍率を調整 -->
-  <title>小島家 家計簿</title> <!-- ブラウザタブやホーム画面に表示されるタイトル -->
-  <meta name="theme-color" content="#1e293b" /> <!-- スマホのステータスバー等のテーマカラーを指定 -->
-  <meta name="mobile-web-app-capable" content="yes" /> <!-- Android等でアプリ風（アドレスバー非表示）に起動する設定 -->
-  <meta name="apple-mobile-web-app-capable" content="yes" /> <!-- iPhoneでホーム画面追加時にアプリ風に起動する設定 -->
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" /> <!-- iPhoneのステータスバーの色合いを標準に設定 -->
-  <link rel="manifest" href="./manifest.json" /> <!-- PWA設定ファイル（アイコンやアプリ名など）を読み込み -->
-  <link rel="icon" href="data:," /> <!-- favicon.icoの404エラーを防ぐための空アイコン指定 -->
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png" /> <!-- iPhoneホーム画面用アイコン（512px）を指定 -->
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon-128.png" /> <!-- iPhoneホーム画面用アイコン（180px相当）を指定 -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script> <!-- グラフ描画ライブラリChart.jsをCDNから読み込み -->
-  <style> /* 画面の見た目（CSS）を定義する領域 */
-    :root { /* 全体で使い回す色などの変数を定義 */
-      --bg: #f8fafc; /* 背景色（薄いグレー） */
-      --card: #ffffff; /* カード部分の背景色（白） */
-      --text: #0f172a; /* 基本の文字色（濃い紺グレー） */
-      --muted: #64748b; /* 補助文字の色（中間グレー） */
-      --border: #e2e8f0; /* 枠線の色 */
-      --accent: #0f172a; /* メインの強調色（ボタン等） */
-      --danger: #dc2626; /* 警告・削除用の赤色 */
-    } /* :root の閉じ */
-    * { box-sizing: border-box; } /* 全要素の余白・枠線を幅計算に含めてレイアウト崩れを防ぐ */
-    body { /* ページ全体のスタイル */
-      margin: 0; /* ブラウザ標準の外側余白を消す */
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif; /* iPhone等で見やすいフォントを指定 */
-      background: var(--bg); /* 背景色に変数を使用 */
-      color: var(--text); /* 文字色に変数を使用 */
-      padding-bottom: 84px; /* 下部タブナビに本文が隠れないよう余白を確保 */
-    } /* body の閉じ */
-    header { /* 上部ヘッダーのスタイル */
-      position: sticky; /* スクロールしても上部に固定表示 */
-      top: 0; /* 画面の一番上に張り付かせる */
-      z-index: 10; /* 他の要素より手前に表示 */
-      background: rgba(255, 255, 255, 0.92); /* 少し透けた白い背景 */
-      backdrop-filter: blur(8px); /* 背後の要素をすりガラス風にぼかす */
-      border-bottom: 1px solid var(--border); /* 下部に細い区切り線 */
-      padding: 12px 16px; /* 内側の余白（上下12px、左右16px） */
-      display: flex; /* タイトルとユーザーバーを横並びにする */
-      align-items: center; /* 上下中央揃え */
-      justify-content: space-between; /* 左右の端に配置 */
-      gap: 8px; /* 要素間の隙間 */
-    } /* header の閉じ */
-    h1 { font-size: 17px; margin: 0; } /* アプリタイトルの文字サイズと余白 */
-    .user-bar { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); } /* メール表示とログアウトボタンの並び */
-    .btn { /* ボタン共通の見た目 */
-      border: 1px solid var(--border); /* 枠線 */
-      background: var(--card); /* 背景色 */
-      color: var(--text); /* 文字色 */
-      border-radius: 8px; /* 角丸 */
-      padding: 8px 12px; /* 内側の余白 */
-      font-size: 14px; /* 文字サイズ */
-      cursor: pointer; /* マウスを乗せたら指アイコン */
-    } /* .btn の閉じ */
-    .btn-primary { /* 主要ボタン（ログイン・保存）の見た目 */
-      background: var(--accent); /* 濃い背景色 */
-      color: #fff; /* 白文字 */
-      border-color: var(--accent); /* 枠線も同色 */
-      font-weight: 600; /* 太字 */
-    } /* .btn-primary の閉じ */
-    .btn-danger { /* 削除ボタンの見た目 */
-      color: var(--danger); /* 赤文字 */
-      border-color: #fecaca; /* 薄い赤の枠線 */
-      background: #fef2f2; /* ごく薄い赤の背景 */
-      padding: 4px 8px; /* 小さめの余白 */
-      font-size: 12px; /* 小さめの文字 */
-    } /* .btn-danger の閉じ */
-    .edit-banner { /* 編集中であることを示す通知バー */
-      display: flex; /* 文言とキャンセルボタンを横並び */
-      align-items: center; /* 上下中央揃え */
-      justify-content: space-between; /* 左右に配置 */
-      gap: 8px; /* 隙間 */
-      background: #eff6ff; /* 薄い青背景 */
-      border: 1px solid #bfdbfe; /* 青系枠線 */
-      color: #1e3a8a; /* 濃い青文字 */
-      border-radius: 8px; /* 角丸 */
-      padding: 8px 12px; /* 内側余白 */
-      font-size: 13px; /* 文字サイズ */
-      margin-bottom: 10px; /* フォームとの間隔 */
-    } /* .edit-banner の閉じ */
-    .form-actions { display: flex; gap: 8px; } /* 送信・キャンセルボタンの並び */
-    .form-actions .btn-primary { flex: 1; } /* 送信ボタンを広めに確保 */
-    .container { max-width: 720px; margin: 0 auto; padding: 16px; } /* コンテンツ幅を最大720pxにして中央寄せ */
-    .card { /* 白いカード枠のスタイル */
-      background: var(--card); /* 白背景 */
-      border: 1px solid var(--border); /* 枠線 */
-      border-radius: 12px; /* 角丸 */
-      padding: 16px; /* 内側の余白 */
-      margin-bottom: 12px; /* 下のカードとの間隔 */
-    } /* .card の閉じ */
-    .grid { display: grid; gap: 10px; } /* フォーム要素などを縦に並べて隙間を作る */
-    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* 2列で均等に並べる */
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; } /* 入力欄の見出しラベル */
-    input, select, textarea { /* 入力欄・プルダウン共通の見た目 */
-      width: 100%; /* 横幅いっぱい */
-      border: 1px solid var(--border); /* 枠線 */
-      border-radius: 8px; /* 角丸 */
-      padding: 10px; /* 押しやすい内側の余白 */
-      font-size: 15px; /* 文字サイズ */
-      background: #fff; /* 白背景 */
-      color: var(--text); /* 文字色 */
-    } /* input等の閉じ */
-    .summary { display: flex; justify-content: space-between; align-items: baseline; } /* 月合計と月選択を左右に配置 */
-    .total { font-size: 24px; font-weight: 700; } /* 月合計金額を大きく太字にする */
-    .error { color: var(--danger); font-size: 13px; margin-top: 8px; } /* エラー文を赤く表示 */
-    .status { font-size: 12px; color: var(--muted); } /* 同期状態や空メッセージの見た目 */
-    .entry-item { /* 明細1件分の行 */
-      display: flex; /* 左に内容、右に金額と削除ボタンを横並び */
-      justify-content: space-between; /* 左右に広げる */
-      align-items: center; /* 上下中央揃え */
-      gap: 12px; /* 要素間の隙間 */
-      padding: 12px 0; /* 上下の余白 */
-      border-bottom: 1px solid var(--border); /* 下の区切り線 */
-      cursor: pointer; /* タップして編集できることを示す */
-    } /* .entry-item の閉じ */
-    .entry-item:last-child { border-bottom: none; } /* 一番下の行だけ区切り線を消す */
-    .entry-meta { font-size: 12px; color: var(--muted); } /* 日付・カテゴリ等の補足文字 */
-    .entry-amount { font-weight: 700; white-space: nowrap; } /* 金額を太字・改行なしにする */
-    .calendar-grid { /* カレンダー全体のマス目 */
-      display: grid; /* グリッドレイアウト */
-      grid-template-columns: repeat(7, 1fr); /* 曜日ごとに7列均等 */
-      gap: 4px; /* マス同士の隙間 */
-      text-align: center; /* 中央寄せ */
-    } /* .calendar-grid の閉じ */
-    .cal-head { font-size: 12px; color: var(--muted); padding: 4px 0; } /* 曜日見出し */
-    .cal-day { /* 日付マス1つ分 */
-      border: 1px solid var(--border); /* 枠線 */
-      border-radius: 8px; /* 角丸 */
-      min-height: 58px; /* 最低の高さを確保 */
-      padding: 4px; /* 内側余白 */
-      font-size: 12px; /* 日付の文字サイズ */
-      background: #fff; /* 白背景 */
-      text-align: left; /* 左寄せ */
-      cursor: pointer; /* 押せることを示すカーソル */
-    } /* .cal-day の閉じ */
-    .cal-day.selected { outline: 2px solid var(--accent); } /* 選択中の日付を太枠で強調 */
-    .cal-sum { font-size: 10px; color: #0f766e; font-weight: 600; margin-top: 2px; word-break: break-all; } /* マス内の日別合計金額 */
-    .tabs { /* 画面下部の固定タブバー */
-      position: fixed; /* 画面に固定 */
-      left: 0; right: 0; bottom: 0; /* 一番下に横幅いっぱいで配置 */
-      background: #fff; /* 白背景 */
-      border-top: 1px solid var(--border); /* 上に区切り線 */
-      display: grid; /* グリッドレイアウト */
-      grid-template-columns: repeat(4, 1fr); /* 4タブを均等に配置 */
-      z-index: 20; /* 手前に表示 */
-    } /* .tabs の閉じ */
-    .tab-btn { /* 下部タブのボタン */
-      border: none; /* 枠線なし */
-      background: transparent; /* 背景透明 */
-      padding: 10px 4px 14px; /* タップしやすい余白 */
-      font-size: 12px; /* 文字サイズ */
-      color: var(--muted); /* 非選択時の文字色 */
-      cursor: pointer; /* 指アイコン */
-    } /* .tab-btn の閉じ */
-    .tab-btn.active { color: var(--text); font-weight: 700; } /* 選択中のタブを濃く太字にする */
-    .hidden { display: none !important; } /* 要素を完全に非表示にする共通クラス */
-  </style> <!-- CSS終了 -->
-</head> <!-- head終了 -->
-<body> <!-- 画面に表示される本文開始 -->
-  <header> <!-- 上部ヘッダー -->
-    <h1>小島家 家計簿</h1> <!-- タイトル表示 -->
-    <div id="userBar" class="user-bar hidden"> <!-- ログイン中だけ表示されるユーザー情報バー -->
-      <span id="userEmail"></span> <!-- ログイン中のメールアドレスを表示する場所 -->
-      <button id="logoutBtn" class="btn" type="button">ログアウト</button> <!-- ログアウトボタン -->
-    </div> <!-- userBar終了 -->
-  </header> <!-- header終了 -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小島家 家計簿</title>
+  <meta name="theme-color" content="#1e293b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0f172a;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 120px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    h1 { font-size: 17px; margin: 0; }
+    .user-bar { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .container { max-width: 760px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .grid { display: grid; gap: 10px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+    }
+    .summary { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .total { font-size: 24px; font-weight: 700; }
+    .error { color: var(--danger); font-size: 13px; margin-top: 8px; }
+    .status { font-size: 12px; color: var(--muted); }
+    .fixed-row {
+      display: grid;
+      grid-template-columns: 84px 1fr 120px auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+    .fixed-row-meta {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .entry-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .entry-item:last-child { border-bottom: none; }
+    .entry-meta { font-size: 12px; color: var(--muted); }
+    .entry-amount { font-weight: 700; white-space: nowrap; }
+    .badge-fixed {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #0f172a;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .cal-head { font-size: 12px; color: var(--muted); padding: 4px 0; }
+    .cal-day {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-height: 60px;
+      padding: 4px;
+      font-size: 12px;
+      background: #fff;
+      text-align: left;
+      cursor: pointer;
+    }
+    .cal-day.selected { outline: 2px solid var(--accent); }
+    .cal-sum { font-size: 10px; color: #0f766e; font-weight: 600; margin-top: 2px; word-break: break-all; }
+    .tabs {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 20;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 4px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .tab-btn.active { color: var(--text); font-weight: 700; background: #f1f5f9; }
+    .hidden { display: none !important; }
+    .row-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>小島家 家計簿</h1>
+    <div id="userBar" class="user-bar hidden">
+      <span id="userEmail"></span>
+      <button id="logoutBtn" class="btn" type="button">ログアウト</button>
+    </div>
+  </header>
 
-  <main class="container"> <!-- メインコンテンツ領域 -->
-    <!-- ログイン画面 --> <!-- コメント：未ログイン時に見せるセクション -->
-    <section id="loginView" class="card"> <!-- ログインフォームのカード -->
-      <h2 style="margin:0 0 12px;font-size:16px;">家族ログイン</h2> <!-- 見出し -->
-      <form id="loginForm" class="grid"> <!-- ログイン送信フォーム -->
-        <div> <!-- メール入力のまとまり -->
-          <label for="loginEmail">メールアドレス</label> <!-- ラベル -->
-          <input id="loginEmail" type="email" autocomplete="username" required /> <!-- メールアドレス入力欄（必須） -->
-        </div> <!-- div終了 -->
-        <div> <!-- パスワード入力のまとまり -->
-          <label for="loginPassword">パスワード</label> <!-- ラベル -->
-          <input id="loginPassword" type="password" autocomplete="current-password" required /> <!-- パスワード入力欄（必須） -->
-        </div> <!-- div終了 -->
-        <button class="btn btn-primary" type="submit">ログイン</button> <!-- ログイン実行ボタン -->
-      </form> <!-- loginForm終了 -->
-      <div id="loginError" class="error"></div> <!-- ログイン失敗時のエラー表示場所 -->
-    </section> <!-- loginView終了 -->
+  <main class="container">
+    <section id="loginView" class="card">
+      <h2 style="margin:0 0 12px;font-size:16px;">家族ログイン</h2>
+      <form id="loginForm" class="grid">
+        <div>
+          <label for="loginEmail">メールアドレス</label>
+          <input id="loginEmail" type="email" autocomplete="username" required />
+        </div>
+        <div>
+          <label for="loginPassword">パスワード</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" required />
+        </div>
+        <button class="btn btn-primary" type="submit">ログイン</button>
+      </form>
+      <div id="loginError" class="error"></div>
+    </section>
 
-    <!-- アプリ本体 --> <!-- コメント：ログイン後に見せるセクション -->
-    <section id="appView" class="hidden"> <!-- 初期状態は非表示 -->
-      <div class="card summary"> <!-- 上部の月合計＆月切替カード -->
-        <div> <!-- 左側：同期状態と合計 -->
-          <div class="status" id="syncStatus">同期中...</div> <!-- 「同期済み」等のステータス表示 -->
-          <div class="total" id="monthTotal">¥0</div> <!-- 選択月の合計金額 -->
-        </div> <!-- div終了 -->
-        <div> <!-- 右側：月ピッカー -->
-          <input id="monthPicker" type="month" /> <!-- 表示する年月を選ぶ入力欄 -->
-        </div> <!-- div終了 -->
-      </div> <!-- summaryカード終了 -->
+    <section id="appView" class="hidden">
+      <div class="card summary">
+        <div>
+          <div class="status" id="syncStatus">同期中...</div>
+          <div class="total" id="monthTotal">¥0</div>
+          <div class="status" id="monthBreakdown">変動: ¥0 / 固定: ¥0</div>
+        </div>
+        <div>
+          <input id="monthPicker" type="month" />
+        </div>
+      </div>
 
-      <!-- 1. 入力 --> <!-- コメント：支出入力タブの中身 -->
-      <div id="tab-input" class="card"> <!-- 入力カード -->
-        <h2 id="inputHeading" style="margin:0 0 12px;font-size:16px;">支出を入力</h2> <!-- 見出し（編集中は切替） -->
-        <div id="editingBanner" class="edit-banner hidden"> <!-- 編集中バナー（初期は非表示） -->
-          <span id="editingText"></span> <!-- 編集中の明細情報 -->
-          <button id="cancelEditBtn" class="btn" type="button">キャンセル</button> <!-- 編集解除ボタン -->
-        </div> <!-- editingBanner終了 -->
-        <form id="entryForm" class="grid"> <!-- 支出登録・更新フォーム -->
-          <div class="grid grid-2"> <!-- 日付と金額を2列に並べる -->
-            <div> <!-- 日付 -->
-              <label for="date">日付</label> <!-- ラベル -->
-              <input id="date" type="date" required /> <!-- 日付入力欄（必須） -->
-            </div> <!-- div終了 -->
-            <div> <!-- 金額 -->
-              <label for="amount">金額（円）</label> <!-- ラベル -->
-              <input id="amount" type="number" min="1" step="1" required /> <!-- 金額入力欄（1円以上の整数） -->
-            </div> <!-- div終了 -->
-          </div> <!-- 2列終了 -->
-          <div class="grid grid-2"> <!-- カテゴリと支払った人を2列に並べる -->
-            <div> <!-- カテゴリ -->
-              <label for="category">カテゴリ</label> <!-- ラベル -->
-              <select id="category"> <!-- カテゴリ選択プルダウン -->
-                <option value="食費">食費</option> <!-- 選択肢：食費 -->
-                <option value="外食費">外食費</option> <!-- 選択肢：外食費 -->
-                <option value="水道光熱費">水道光熱費</option> <!-- 選択肢：水道光熱費 -->
-                <option value="レジャー費">レジャー費</option> <!-- 選択肢：レジャー費 -->
-                <option value="雑費（共有備品）">雑費（共有備品）</option> <!-- 選択肢：雑費（共有備品） -->
-                <option value="雑費（こども）">雑費（こども）</option> <!-- 選択肢：雑費（こども） -->
-                <option value="雑費（その他）">雑費（その他）</option> <!-- 選択肢：雑費（その他） -->
-              </select> <!-- select終了 -->
-            </div> <!-- div終了 -->
-            <div> <!-- 支払った人 -->
-              <label for="paidBy">支払った人</label> <!-- ラベル -->
-              <select id="paidBy"> <!-- 支払者選択プルダウン -->
-                <option value="成">夫</option> <!-- 選択肢：夫 -->
-                <option value="汐">妻</option> <!-- 選択肢：妻 -->
-                <option value="共通">共通</option> <!-- 選択肢：共通 -->
-              </select> <!-- select終了 -->
-            </div> <!-- div終了 -->
-          </div> <!-- 2列終了 -->
-          <div> <!-- 店名・場所 -->
-            <label for="place">店名・場所</label> <!-- ラベル -->
-            <input id="place" type="text" placeholder="スーパー、ドラッグストアなど" /> <!-- 任意入力 -->
-          </div> <!-- div終了 -->
-          <div> <!-- メモ -->
-            <label for="memo">メモ</label> <!-- ラベル -->
-            <input id="memo" type="text" placeholder="任意" /> <!-- 任意入力 -->
-          </div> <!-- div終了 -->
-          <div class="form-actions"> <!-- 送信ボタン群 -->
-            <button id="submitBtn" class="btn btn-primary" type="submit">保存して同期</button> <!-- Firestoreへ送信するボタン -->
-          </div> <!-- form-actions終了 -->
-        </form> <!-- entryForm終了 -->
-        <div id="formError" class="error"></div> <!-- 保存・読込エラーの表示場所 -->
-      </div> <!-- tab-input終了 -->
+      <!-- 1. 入力 -->
+      <div id="tab-input" class="card">
+        <h2 style="margin:0 0 12px;font-size:16px;">支出を入力</h2>
+        <form id="entryForm" class="grid">
+          <div class="grid grid-2">
+            <div>
+              <label for="date">日付</label>
+              <input id="date" type="date" required />
+            </div>
+            <div>
+              <label for="amount">金額（円）</label>
+              <input id="amount" type="number" min="1" step="1" required />
+            </div>
+          </div>
+          <div class="grid grid-2">
+            <div>
+              <label for="category">カテゴリ</label>
+              <select id="category">
+                <option value="食費">食費</option>
+                <option value="外食費">外食費</option>
+                <option value="水道光熱費">水道光熱費</option>
+                <option value="固定費">固定費</option>
+                <option value="レジャー費">レジャー費</option>
+                <option value="雑費（共有備品）">雑費（共有備品）</option>
+                <option value="雑費（こども）">雑費（こども）</option>
+                <option value="雑費（その他）">雑費（その他）</option>
+              </select>
+            </div>
+            <div>
+              <label for="paidBy">支払った人</label>
+              <select id="paidBy">
+                <option value="成">成</option>
+                <option value="汐">汐</option>
+                <option value="共通">共通</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="place">店名・場所</label>
+            <input id="place" type="text" placeholder="スーパー、ドラッグストアなど" />
+          </div>
+          <div>
+            <label for="memo">メモ</label>
+            <input id="memo" type="text" placeholder="任意" />
+          </div>
+          <button class="btn btn-primary" type="submit">保存して同期</button>
+        </form>
+        <div id="formError" class="error"></div>
+      </div>
 
-      <!-- 2. カレンダー --> <!-- コメント：カレンダー表示タブ -->
-      <div id="tab-calendar" class="card hidden"> <!-- 初期状態は非表示 -->
-        <h2 style="margin:0 0 12px;font-size:16px;">日別カレンダー</h2> <!-- 見出し -->
-        <div id="calendarGrid" class="calendar-grid"></div> <!-- JSでカレンダーマスを生成する場所 -->
-        <div id="selectedDayList" style="margin-top:12px;"></div> <!-- 選んだ日の明細を表示する場所 -->
-      </div> <!-- tab-calendar終了 -->
+      <!-- 2. 固定支出 -->
+      <div id="tab-fixed" class="card hidden">
+        <div class="row-actions" style="justify-content:space-between;margin-bottom:10px;">
+          <h2 style="margin:0;font-size:16px;">固定支出（毎月自動反映）</h2>
+          <button id="addFixedRowBtn" class="btn" type="button">＋ 行を追加</button>
+        </div>
+        <p class="status" style="margin:0 0 12px;">
+          金額を変更すると、<strong>すでに発生済みの過去分はそのまま</strong>で、<strong>次回発生日以降</strong>に新金額が反映されます。
+        </p>
+        <div id="fixedRows" class="grid"></div>
+        <div class="row-actions" style="margin-top:12px;">
+          <button id="saveFixedBtn" class="btn btn-primary" type="button">固定支出を保存</button>
+        </div>
+        <div id="fixedError" class="error"></div>
+      </div>
 
-      <!-- 3. 一覧 --> <!-- コメント：明細一覧タブ -->
-      <div id="tab-list" class="card hidden"> <!-- 初期状態は非表示 -->
-        <h2 style="margin:0 0 12px;font-size:16px;">明細一覧</h2> <!-- 見出し -->
-        <div id="entryList"></div> <!-- JSで明細行を生成する場所 -->
-      </div> <!-- tab-list終了 -->
+      <!-- 3. 積立貯金 -->
+      <div id="tab-savings" class="card hidden">
+        <h2 style="margin:0 0 12px;font-size:16px;">積立貯金</h2>
+        <form id="savingsForm" class="grid">
+          <div class="grid grid-3">
+            <div>
+              <label for="savingsName">目的・口座名</label>
+              <input id="savingsName" type="text" placeholder="住宅・旅行など" required />
+            </div>
+            <div>
+              <label for="savingsMonthly">毎月積立額（円）</label>
+              <input id="savingsMonthly" type="number" min="0" step="1" required />
+            </div>
+            <div>
+              <label for="savingsBalance">現在残高（円）</label>
+              <input id="savingsBalance" type="number" min="0" step="1" required />
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit">積立を追加</button>
+        </form>
+        <div id="savingsList" style="margin-top:12px;"></div>
+      </div>
 
-      <!-- 4. グラフ --> <!-- コメント：カテゴリ別グラフタブ -->
-      <div id="tab-chart" class="card hidden"> <!-- 初期状態は非表示 -->
-        <h2 style="margin:0 0 12px;font-size:16px;">カテゴリ別グラフ</h2> <!-- 見出し -->
-        <canvas id="categoryChart" height="240"></canvas> <!-- Chart.jsがドーナツグラフを描くキャンバス -->
-      </div> <!-- tab-chart終了 -->
-    </section> <!-- appView終了 -->
-  </main> <!-- main終了 -->
+      <!-- 4. NISA -->
+      <div id="tab-nisa" class="card hidden">
+        <h2 style="margin:0 0 12px;font-size:16px;">NISA</h2>
+        <form id="nisaForm" class="grid">
+          <div class="grid grid-3">
+            <div>
+              <label for="nisaHolder">名義</label>
+              <select id="nisaHolder">
+                <option value="成">成</option>
+                <option value="汐">汐</option>
+              </select>
+            </div>
+            <div>
+              <label for="nisaMonthly">毎月積立額（円）</label>
+              <input id="nisaMonthly" type="number" min="0" step="1" required />
+            </div>
+            <div>
+              <label for="nisaTotal">累計評価額（円）</label>
+              <input id="nisaTotal" type="number" min="0" step="1" required />
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit">NISA記録を保存</button>
+        </form>
+        <div id="nisaList" style="margin-top:12px;"></div>
+      </div>
 
-  <nav id="bottomNav" class="tabs hidden"> <!-- ログイン後に表示される下部タブメニュー -->
-    <button class="tab-btn active" data-tab="input" type="button">入力</button> <!-- 入力タブ切替ボタン -->
-    <button class="tab-btn" data-tab="calendar" type="button">カレンダー</button> <!-- カレンダータブ切替ボタン -->
-    <button class="tab-btn" data-tab="list" type="button">一覧</button> <!-- 一覧タブ切替ボタン -->
-    <button class="tab-btn" data-tab="chart" type="button">グラフ</button> <!-- グラフタブ切替ボタン -->
-  </nav> <!-- nav終了 -->
+      <!-- 5. カレンダー -->
+      <div id="tab-calendar" class="card hidden">
+        <h2 style="margin:0 0 12px;font-size:16px;">日別カレンダー</h2>
+        <div id="calendarGrid" class="calendar-grid"></div>
+        <div id="selectedDayList" style="margin-top:12px;"></div>
+      </div>
 
-  <script type="module"> // ESモジュール形式でJavaScriptを実行
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js"; // Firebase初期化関数を読み込み
-    import { // Firebase Authenticationの機能を読み込み
-      getAuth, // Authインスタンス取得
-      onAuthStateChanged, // ログイン状態の変化を監視
-      signInWithEmailAndPassword, // メール/パスワードでログイン
-      signOut // ログアウト
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js"; // Auth SDKのCDN URL
-    import { // Firestoreの機能を読み込み
-      getFirestore, // Firestoreインスタンス取得
-      collection, // コレクション（entries）を参照
-      addDoc, // 新規ドキュメントを追加
-      updateDoc, // 既存ドキュメントを更新
-      deleteDoc, // ドキュメントを削除
-      doc, // 個別ドキュメントを参照
-      onSnapshot, // リアルタイム監視を開始
-      query, // 検索条件（並び順など）を組み立て
-      orderBy, // 並び順を指定
-      serverTimestamp // サーバー時刻を自動付与
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js"; // Firestore SDKのCDN URL
+      <!-- 6. 一覧 -->
+      <div id="tab-list" class="card hidden">
+        <h2 style="margin:0 0 12px;font-size:16px;">明細一覧</h2>
+        <div id="entryList"></div>
+      </div>
 
-    const firebaseConfig = { // Firebaseコンソールからコピーした接続設定
-      apiKey: "AIzaSyCBBylgGB0QwYECv6i5YCLcZH3mLjtpVVE", // Web APIキー
-      authDomain: "kakeibo-b2772.firebaseapp.com", // 認証用ドメイン
-      projectId: "kakeibo-b2772", // FirebaseプロジェクトID
-      storageBucket: "kakeibo-b2772.firebasestorage.app", // ストレージバケット名
-      messagingSenderId: "165083905597", // メッセージング送信ID
-      appId: "1:165083905597:web:6e3adca4f24ed9f3227454", // WebアプリID
-      measurementId: "G-E9R0SK6ZFR" // アナリティクス計測ID
-    }; // 設定オブジェクト終了
+      <!-- 7. グラフ -->
+      <div id="tab-chart" class="card hidden">
+        <h2 style="margin:0 0 12px;font-size:16px;">カテゴリ別グラフ</h2>
+        <canvas id="categoryChart" height="240"></canvas>
+      </div>
 
-    const app = initializeApp(firebaseConfig); // Firebaseアプリを初期化
-    const auth = getAuth(app); // 認証機能を使えるようにする
-    const db = getFirestore(app); // Firestoreデータベースを使えるようにする
+      <!-- 8. ルール -->
+      <div id="tab-rules" class="card hidden">
+        <h2 style="margin:0 0 12px;font-size:16px;">家計ルール</h2>
+        <div class="grid">
+          <div>
+            <label for="rulesText">分担・精算・カテゴリ運用のメモ</label>
+            <textarea id="rulesText" rows="8" placeholder="例：共通口座から引き落とすもの、立替精算のタイミングなど"></textarea>
+          </div>
+          <button id="saveRulesBtn" class="btn btn-primary" type="button">ルールを保存</button>
+          <div id="rulesStatus" class="status"></div>
+        </div>
+      </div>
+    </section>
+  </main>
 
-    const loginView = document.getElementById("loginView"); // ログイン画面の要素を取得
-    const appView = document.getElementById("appView"); // アプリ本体の要素を取得
-    const bottomNav = document.getElementById("bottomNav"); // 下部タブの要素を取得
-    const userBar = document.getElementById("userBar"); // ユーザーバーの要素を取得
-    const userEmailEl = document.getElementById("userEmail"); // メール表示欄の要素を取得
-    const loginForm = document.getElementById("loginForm"); // ログインフォームの要素を取得
-    const loginError = document.getElementById("loginError"); // ログインエラー表示欄を取得
-    const logoutBtn = document.getElementById("logoutBtn"); // ログアウトボタンを取得
-    const syncStatus = document.getElementById("syncStatus"); // 同期状態表示欄を取得
-    const monthPicker = document.getElementById("monthPicker"); // 月選択欄を取得
-    const entryForm = document.getElementById("entryForm"); // 支出入力フォームを取得
-    const formError = document.getElementById("formError"); // フォームエラー表示欄を取得
-    const inputHeading = document.getElementById("inputHeading"); // 入力画面の見出しを取得
-    const editingBanner = document.getElementById("editingBanner"); // 編集中バナーを取得
-    const editingText = document.getElementById("editingText"); // 編集中テキスト欄を取得
-    const cancelEditBtn = document.getElementById("cancelEditBtn"); // キャンセルボタンを取得
-    const submitBtn = document.getElementById("submitBtn"); // 送信ボタンを取得
+  <nav id="bottomNav" class="tabs hidden">
+    <button class="tab-btn active" data-tab="input" type="button">1.入力</button>
+    <button class="tab-btn" data-tab="fixed" type="button">2.固定支出</button>
+    <button class="tab-btn" data-tab="savings" type="button">3.積立貯金</button>
+    <button class="tab-btn" data-tab="nisa" type="button">4.NISA</button>
+    <button class="tab-btn" data-tab="calendar" type="button">5.カレンダー</button>
+    <button class="tab-btn" data-tab="list" type="button">6.一覧</button>
+    <button class="tab-btn" data-tab="chart" type="button">7.グラフ</button>
+    <button class="tab-btn" data-tab="rules" type="button">8.ルール</button>
+  </nav>
 
-    const todayStr = new Date().toISOString().slice(0, 10); // 今日の日付を「YYYY-MM-DD」形式にする
-    document.getElementById("date").value = todayStr; // 支出入力の日付初期値を今日にする
-    monthPicker.value = todayStr.slice(0, 7); // 月選択の初期値を今月（YYYY-MM）にする
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, deleteDoc, doc, setDoc,
+      onSnapshot, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-    let allEntries = []; // Firestoreから取得した全明細を保持する配列
-    let selectedDate = todayStr; // カレンダーで選択中の日付
-    let editingId = null; // 編集中のドキュメントID（新規登録時はnull）
-    let unsubscribeEntries = null; // リアルタイム監視を解除するための関数を保持
-    let chartInstance = null; // Chart.jsのグラフ実体を保持（再描画時の破棄用）
+    const firebaseConfig = {
+      apiKey: "AIzaSyCBBylgGB0QwYECv6i5YCLcZH3mLjtpVVE",
+      authDomain: "kakeibo-b2772.firebaseapp.com",
+      projectId: "kakeibo-b2772",
+      storageBucket: "kakeibo-b2772.firebasestorage.app",
+      messagingSenderId: "165083905597",
+      appId: "1:165083905597:web:6e3adca4f24ed9f3227454",
+      measurementId: "G-E9R0SK6ZFR"
+    };
 
-    const yen = (n) => "¥" + Number(n || 0).toLocaleString("ja-JP"); // 数値を「¥1,234」形式に変換する関数
-    const escapeHtml = (str) => String(str ?? "") // HTML文字列への埋め込み前に特殊文字をエスケープ
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
-    function switchTab(target) { // 指定タブへ画面を切り替える共通関数
-      document.querySelectorAll(".tab-btn").forEach((b) => { // 下部タブの選択状態を更新
-        b.classList.toggle("active", b.dataset.tab === target); // 対象タブだけ強調
-      }); // forEach終了
-      ["input", "calendar", "list", "chart"].forEach((name) => { // 各画面カードの表示を切替
-        document.getElementById("tab-" + name).classList.toggle("hidden", name !== target); // 対象以外は非表示
-      }); // forEach終了
-      if (target === "chart") renderChart(); // グラフタブを開いたタイミングでグラフを描画
-    } // switchTab終了
+    const ALL_TABS = ["input", "fixed", "savings", "nisa", "calendar", "list", "chart", "rules"];
+    const todayStr = new Date().toISOString().slice(0, 10);
+    document.getElementById("date").value = todayStr;
+    document.getElementById("monthPicker").value = todayStr.slice(0, 7);
 
-    function startEdit(entry) { // 既存明細をフォームへ反映し、編集モードに入る
-      editingId = entry.id; // 更新対象IDを保持
-      formError.textContent = ""; // 前回のエラーをクリア
-      document.getElementById("date").value = entry.date || todayStr; // 日付を反映
-      document.getElementById("amount").value = entry.amount ?? ""; // 金額を反映
-      document.getElementById("category").value = entry.category || "食費"; // カテゴリを反映
-      document.getElementById("paidBy").value = entry.paidBy || "共通"; // 支払者を反映
-      document.getElementById("place").value = entry.place || ""; // 店名を反映
-      document.getElementById("memo").value = entry.memo || ""; // メモを反映
+    let allEntries = [];
+    let fixedRules = [];
+    let savingsItems = [];
+    let nisaItems = [];
+    let selectedDate = todayStr;
+    let unsubs = [];
+    let chartInstance = null;
 
-      inputHeading.textContent = "支出を編集"; // 見出しを編集用に切替
-      submitBtn.textContent = "更新して同期"; // 送信ボタンラベルを切替
-      editingText.textContent = `編集中: ${entry.date || ""} · ${entry.category || ""} · ${yen(entry.amount)}`; // 編集中バナー文言
-      editingBanner.classList.remove("hidden"); // バナーを表示
-      switchTab("input"); // 入力画面へ移動
-      window.scrollTo({ top: 0, behavior: "smooth" }); // フォームが見える位置へスクロール
-    } // startEdit終了
+    const yen = (n) => "¥" + Number(n || 0).toLocaleString("ja-JP");
+    const escapeHtml = (s) => String(s ?? "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
-    function cancelEdit() { // 編集モードを解除し、新規入力状態へ戻す
-      editingId = null; // 編集対象IDをクリア
-      inputHeading.textContent = "支出を入力"; // 見出しを元に戻す
-      submitBtn.textContent = "保存して同期"; // 送信ボタンラベルを元に戻す
-      editingText.textContent = ""; // バナー文言をクリア
-      editingBanner.classList.add("hidden"); // バナーを隠す
-      document.getElementById("date").value = selectedDate || todayStr; // 日付を初期値へ
-      document.getElementById("amount").value = ""; // 金額をクリア
-      document.getElementById("place").value = ""; // 店名をクリア
-      document.getElementById("memo").value = ""; // メモをクリア
-    } // cancelEdit終了
+    function clampDayToMonth(year, month, dayOfMonth) {
+      const lastDay = new Date(year, month, 0).getDate();
+      const d = Math.min(Math.max(Number(dayOfMonth) || 1, 1), lastDay);
+      return `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    }
 
-    cancelEditBtn.addEventListener("click", cancelEdit); // キャンセルボタン押下で編集解除
+    function getEffectiveAmount(rule, dateStr) {
+      const history = Array.isArray(rule.history) ? [...rule.history] : [];
+      history.sort((a, b) => String(a.effectiveFrom).localeCompare(String(b.effectiveFrom)));
+      let current = Number(rule.amount || 0);
+      for (const h of history) {
+        if (String(h.effectiveFrom) <= dateStr) {
+          current = Number(h.amount || 0);
+        }
+      }
+      return current;
+    }
 
-    loginForm.addEventListener("submit", async (e) => { // ログインボタンが押された時の処理
-      e.preventDefault(); // フォーム送信によるページリロードを止める
-      loginError.textContent = ""; // 前回のエラー表示をクリア
-      const email = document.getElementById("loginEmail").value.trim(); // 入力されたメール（前後空白除去）
-      const password = document.getElementById("loginPassword").value; // 入力されたパスワード
-      try { // ログイン処理を試す
-        await signInWithEmailAndPassword(auth, email, password); // Firebaseでメール/パスワードログイン
-      } catch (err) { // 失敗した時
-        loginError.textContent = "ログインに失敗しました: " + err.message; // エラー内容を表示
-      } // try-catch終了
-    }); // loginFormイベント終了
+    function computeNextOccurrenceDate(dayOfMonth, refDateStr = todayStr) {
+      const [y, m, d] = refDateStr.split("-").map(Number);
+      const thisMonthDate = clampDayToMonth(y, m, dayOfMonth);
+      if (thisMonthDate > refDateStr) return thisMonthDate;
+      const nextMonth = m === 12 ? 1 : m + 1;
+      const nextYear = m === 12 ? y + 1 : y;
+      return clampDayToMonth(nextYear, nextMonth, dayOfMonth);
+    }
 
-    logoutBtn.addEventListener("click", async () => { // ログアウトボタンが押された時の処理
-      cancelEdit(); // 編集中状態があれば解除
-      if (unsubscribeEntries) { // リアルタイム監視中なら
-        unsubscribeEntries(); // 監視を解除する
-        unsubscribeEntries = null; // 変数を空に戻す
-      } // if終了
-      await signOut(auth); // Firebaseからサインアウト
-    }); // logoutBtnイベント終了
+    function buildVirtualFixedEntries(ym) {
+      const [y, m] = ym.split("-").map(Number);
+      const result = [];
+      for (const rule of fixedRules) {
+        if (rule.active === false) continue;
+        const dateStr = clampDayToMonth(y, m, rule.dayOfMonth);
+        const amount = getEffectiveAmount(rule, dateStr);
+        if (amount <= 0) continue;
+        result.push({
+          id: `fixed_${rule.id}_${dateStr}`,
+          date: dateStr,
+          amount,
+          category: rule.category || "固定費",
+          paidBy: rule.paidBy || "共通",
+          place: rule.title || "固定支出",
+          memo: "固定支出（自動反映）",
+          isFixed: true
+        });
+      }
+      return result;
+    }
 
-    onAuthStateChanged(auth, (user) => { // ログイン状態が変わった時（初回起動時も含む）に実行
-      if (!user) { // 未ログインの場合
-        allEntries = []; // メモリ上の明細を空にする
-        editingId = null; // 編集IDをリセット
-        loginView.classList.remove("hidden"); // ログイン画面を表示
-        appView.classList.add("hidden"); // アプリ本体を非表示
-        bottomNav.classList.add("hidden"); // 下部タブを非表示
-        userBar.classList.add("hidden"); // ユーザーバーを非表示
-        return; // ここで処理を終える
-      } // if終了
-      loginView.classList.add("hidden"); // ログイン済みならログイン画面を隠す
-      appView.classList.remove("hidden"); // アプリ本体を表示
-      bottomNav.classList.remove("hidden"); // 下部タブを表示
-      userBar.classList.remove("hidden"); // ユーザーバーを表示
-      userEmailEl.textContent = user.email || ""; // ヘッダーにログイン中メールを表示
+    function getMonthEntries() {
+      const ym = document.getElementById("monthPicker").value;
+      const variableEntries = allEntries.filter((i) => (i.date || "").startsWith(ym));
+      const fixedEntries = buildVirtualFixedEntries(ym);
+      return [...variableEntries, ...fixedEntries].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    }
 
-      if (unsubscribeEntries) unsubscribeEntries(); // 既存の監視があれば二重登録を防ぐため解除
-      const q = query(collection(db, "entries"), orderBy("date", "desc")); // entriesを日付の新しい順で取得するクエリ
-      unsubscribeEntries = onSnapshot( // リアルタイム同期を開始
-        q, // 監視対象のクエリ
-        (snap) => { // データが更新された時の処理
-          allEntries = snap.docs.map((d) => ({ id: d.id, ...d.data() })); // ドキュメントIDと中身を配列に変換
-          syncStatus.textContent = snap.metadata.hasPendingWrites ? "送信待ち..." : "同期済み"; // 同期状態を表示
-          renderAll(); // 画面全体を再描画
-        }, // 成功コールバック終了
-        (err) => { // 権限エラー等で失敗した時
-          syncStatus.textContent = "同期エラー"; // ステータス表示を更新
-          formError.textContent = "Firestoreの読み込みに失敗しました: " + err.message; // エラー文を表示
-        } // エラーコールバック終了
-      ); // onSnapshot終了
-    }); // onAuthStateChanged終了
+    function renderFixedEditorRows(rules) {
+      const wrap = document.getElementById("fixedRows");
+      wrap.innerHTML = "";
+      const source = rules.length ? rules : [{ id: "", dayOfMonth: 25, title: "", amount: "", history: [] }];
+      source.forEach((r) => addFixedRowElement(r));
+    }
 
-    entryForm.addEventListener("submit", async (e) => { // 保存または更新が押された時の処理
-      e.preventDefault(); // ページリロードを止める
-      formError.textContent = ""; // エラー表示をクリア
-      const user = auth.currentUser; // 現在ログイン中のユーザーを取得
-      if (!user) return; // 未ログインなら何もしない
+    function addFixedRowElement(rule = {}) {
+      const wrap = document.getElementById("fixedRows");
+      const row = document.createElement("div");
+      row.className = "fixed-row";
+      row.dataset.id = rule.id || "";
+      row.dataset.originalAmount = rule.amount != null ? String(rule.amount) : "";
+      row.dataset.historyJson = JSON.stringify(Array.isArray(rule.history) ? rule.history : []);
 
-      const basePayload = { // 新規・更新で共通のフィールド
-        date: document.getElementById("date").value, // 日付
-        amount: Number(document.getElementById("amount").value), // 金額を数値に変換
-        category: document.getElementById("category").value, // カテゴリ
-        paidBy: document.getElementById("paidBy").value, // 支払った人
-        place: document.getElementById("place").value.trim(), // 店名（前後空白除去）
-        memo: document.getElementById("memo").value.trim(), // メモ（前後空白除去）
-        updatedAt: serverTimestamp() // 更新日時を記録
-      }; // basePayload終了
+      const dayVal = rule.dayOfMonth || 25;
+      const titleVal = rule.title || "";
+      const amountVal = rule.amount ?? "";
+      const history = Array.isArray(rule.history) ? rule.history : [];
+      const latestHist = history.length ? history[history.length - 1] : null;
 
-      try { // 保存・更新処理を試す
-        if (editingId) { // 編集モードなら既存ドキュメントを上書き更新
-          await updateDoc(doc(db, "entries", editingId), basePayload); // createdByUidは維持して更新
-          cancelEdit(); // 編集モードを終了
-        } else { // 新規追加モード
-          await addDoc(collection(db, "entries"), { // entriesコレクションに新規追加
-            ...basePayload, // 共通項目を展開
-            createdByUid: user.uid, // 登録した人のFirebase UIDを記録
-            createdAt: serverTimestamp() // サーバー側の登録日時を記録
-          }); // addDoc終了
-          document.getElementById("amount").value = ""; // 入力後に金額欄を空にする
-          document.getElementById("place").value = ""; // 入力後に店名欄を空にする
-          document.getElementById("memo").value = ""; // 入力後にメモ欄を空にする
-        } // if-else終了
-      } catch (err) { // 失敗した時
-        formError.textContent = (editingId ? "更新に失敗しました: " : "保存に失敗しました: ") + err.message; // エラー文を表示
-      } // try-catch終了
-    }); // entryFormイベント終了
+      row.innerHTML = `
+        <input type="number" min="1" max="31" class="fx-day" value="${escapeHtml(dayVal)}" placeholder="日" aria-label="毎月何日" />
+        <input type="text" class="fx-title" value="${escapeHtml(titleVal)}" placeholder="内容（例：家賃・保育料）" aria-label="内容" />
+        <input type="number" min="0" step="1" class="fx-amount" value="${escapeHtml(amountVal)}" placeholder="金額" aria-label="金額" />
+        <button type="button" class="btn btn-danger fx-del">削除</button>
+        <div class="fixed-row-meta">
+          ${latestHist ? `現行反映開始: ${escapeHtml(latestHist.effectiveFrom)}（変更時は次回発生日以降に適用）` : "新規登録（保存後に毎月自動反映）"}
+        </div>
+      `;
+      row.querySelector(".fx-del").addEventListener("click", async () => {
+        const id = row.dataset.id;
+        if (id) await deleteDoc(doc(db, "fixedExpenses", id));
+        row.remove();
+        if (!wrap.children.length) addFixedRowElement();
+      });
+      wrap.appendChild(row);
+    }
 
-    monthPicker.addEventListener("change", renderAll); // 月を変更したら画面全体を再描画
+    document.getElementById("addFixedRowBtn").addEventListener("click", () => addFixedRowElement());
 
-    document.querySelectorAll(".tab-btn").forEach((btn) => { // 4つの下部タブそれぞれにイベント設定
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab)); // タップされたタブへ切り替え
-    }); // タブ設定終了
+    document.getElementById("saveFixedBtn").addEventListener("click", async () => {
+      const errEl = document.getElementById("fixedError");
+      errEl.textContent = "";
+      const user = auth.currentUser;
+      if (!user) return;
 
-    function getMonthEntries() { // 選択中の月の明細だけ絞り込む関数
-      const ym = monthPicker.value; // 例: "2026-12"
-      return allEntries.filter((item) => (item.date || "").startsWith(ym)); // 日付がその年月で始まるものだけ返す
-    } // getMonthEntries終了
+      const rows = [...document.querySelectorAll("#fixedRows .fixed-row")];
+      try {
+        for (const row of rows) {
+          const dayOfMonth = Math.min(Math.max(Number(row.querySelector(".fx-day").value) || 1, 1), 31);
+          const title = row.querySelector(".fx-title").value.trim();
+          const amount = Number(row.querySelector(".fx-amount").value);
+          if (!title || amount <= 0) continue;
 
-    function renderAll() { // 月合計・一覧・カレンダー（・表示中ならグラフ）を更新する関数
-      const monthEntries = getMonthEntries(); // 今月分の明細を取得
-      const total = monthEntries.reduce((sum, item) => sum + Number(item.amount || 0), 0); // 金額を合計
-      document.getElementById("monthTotal").textContent = yen(total); // 月合計を表示
-      renderList(monthEntries); // 一覧タブを更新
-      renderCalendar(monthEntries); // カレンダータブを更新
-      if (!document.getElementById("tab-chart").classList.contains("hidden")) { // グラフタブが表示中なら
-        renderChart(); // グラフも更新
-      } // if終了
-    } // renderAll終了
+          const existingId = row.dataset.id;
+          const prevAmount = Number(row.dataset.originalAmount || 0);
+          let history = [];
+          try { history = JSON.parse(row.dataset.historyJson || "[]"); } catch (_) { history = []; }
 
-    async function deleteEntry(id) { // 指定IDの明細を削除する共通関数
-      try { // 削除処理を試す
-        await deleteDoc(doc(db, "entries", id)); // Firestoreから削除
-        if (editingId === id) cancelEdit(); // 編集中だった項目を消したら編集解除
-      } catch (err) { // 失敗した時
-        formError.textContent = "削除に失敗しました: " + err.message; // エラー表示
-      } // try-catch終了
-    } // deleteEntry終了
+          if (!existingId) {
+            const effectiveFrom = clampDayToMonth(
+              Number(todayStr.slice(0, 4)),
+              Number(todayStr.slice(5, 7)),
+              dayOfMonth
+            );
+            await addDoc(collection(db, "fixedExpenses"), {
+              dayOfMonth,
+              title,
+              amount,
+              category: "固定費",
+              paidBy: "共通",
+              active: true,
+              history: [{ amount, effectiveFrom }],
+              createdByUid: user.uid,
+              updatedAt: serverTimestamp()
+            });
+          } else {
+            if (prevAmount !== amount) {
+              const nextDate = computeNextOccurrenceDate(dayOfMonth, todayStr);
+              history.push({ amount, effectiveFrom: nextDate });
+            }
+            await setDoc(doc(db, "fixedExpenses", existingId), {
+              dayOfMonth,
+              title,
+              amount,
+              category: "固定費",
+              paidBy: "共通",
+              active: true,
+              history,
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+          }
+        }
+        renderAll();
+      } catch (e) {
+        errEl.textContent = "固定支出の保存に失敗しました: " + e.message;
+      }
+    });
 
-    function renderList(entries) { // 明細一覧を描画する関数
-      const container = document.getElementById("entryList"); // 一覧の親要素を取得
-      if (!entries.length) { // 明細が0件なら
-        container.innerHTML = '<div class="status">この月の明細はありません。</div>'; // 空メッセージを表示
-        return; // 処理終了
-      } // if終了
-      container.innerHTML = ""; // 一旦中身をリセット
-      entries.forEach((item) => { // 1件ずつ行を作る
-        const row = document.createElement("div"); // 行のdivを作成
-        row.className = "entry-item"; // CSSクラスを付与
-        const title = escapeHtml(item.place || item.category || "支出"); // 表示タイトルをエスケープ
-        const meta = `${escapeHtml(item.date || "")} · ${escapeHtml(item.category || "")} · ${escapeHtml(item.paidBy || "")}${item.memo ? " · " + escapeHtml(item.memo) : ""}`; // 補足情報
+    // 積立貯金
+    document.getElementById("savingsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const user = auth.currentUser;
+      if (!user) return;
+      await addDoc(collection(db, "savingsPlans"), {
+        name: document.getElementById("savingsName").value.trim(),
+        monthly: Number(document.getElementById("savingsMonthly").value),
+        balance: Number(document.getElementById("savingsBalance").value),
+        createdByUid: user.uid,
+        updatedAt: serverTimestamp()
+      });
+      e.target.reset();
+    });
+
+    function renderSavings() {
+      const el = document.getElementById("savingsList");
+      if (!savingsItems.length) {
+        el.innerHTML = '<div class="status">積立貯金の登録はありません。</div>';
+        return;
+      }
+      el.innerHTML = savingsItems.map((s) => `
+        <div class="entry-item">
+          <div>
+            <strong>${escapeHtml(s.name)}</strong>
+            <div class="entry-meta">毎月 ${yen(s.monthly)}</div>
+          </div>
+          <div class="row-actions">
+            <span class="entry-amount">残高 ${yen(s.balance)}</span>
+            <button class="btn btn-danger" data-del-savings="${escapeHtml(s.id)}" type="button">削除</button>
+          </div>
+        </div>
+      `).join("");
+      el.querySelectorAll("[data-del-savings]").forEach((btn) => {
+        btn.addEventListener("click", () => deleteDoc(doc(db, "savingsPlans", btn.dataset.delSavings)));
+      });
+    }
+
+    // NISA
+    document.getElementById("nisaForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const user = auth.currentUser;
+      if (!user) return;
+      await addDoc(collection(db, "nisaRecords"), {
+        holder: document.getElementById("nisaHolder").value,
+        monthly: Number(document.getElementById("nisaMonthly").value),
+        total: Number(document.getElementById("nisaTotal").value),
+        createdByUid: user.uid,
+        updatedAt: serverTimestamp()
+      });
+      e.target.reset();
+    });
+
+    function renderNisa() {
+      const el = document.getElementById("nisaList");
+      if (!nisaItems.length) {
+        el.innerHTML = '<div class="status">NISA記録はありません。</div>';
+        return;
+      }
+      el.innerHTML = nisaItems.map((n) => `
+        <div class="entry-item">
+          <div>
+            <strong>${escapeHtml(n.holder)} 名義</strong>
+            <div class="entry-meta">毎月 ${yen(n.monthly)}</div>
+          </div>
+          <div class="row-actions">
+            <span class="entry-amount">評価額 ${yen(n.total)}</span>
+            <button class="btn btn-danger" data-del-nisa="${escapeHtml(n.id)}" type="button">削除</button>
+          </div>
+        </div>
+      `).join("");
+      el.querySelectorAll("[data-del-nisa]").forEach((btn) => {
+        btn.addEventListener("click", () => deleteDoc(doc(db, "nisaRecords", btn.dataset.delNisa)));
+      });
+    }
+
+    // ルール
+    document.getElementById("saveRulesBtn").addEventListener("click", async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      await setDoc(doc(db, "settings", "rules"), {
+        text: document.getElementById("rulesText").value,
+        updatedByUid: user.uid,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      document.getElementById("rulesStatus").textContent = "保存しました";
+    });
+
+    // ログイン・ログアウト
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      document.getElementById("loginError").textContent = "";
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("loginEmail").value.trim(),
+          document.getElementById("loginPassword").value
+        );
+      } catch (err) {
+        document.getElementById("loginError").textContent = "ログイン失敗: " + err.message;
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      unsubs.forEach((fn) => fn());
+      unsubs = [];
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      unsubs.forEach((fn) => fn());
+      unsubs = [];
+      if (!user) {
+        document.getElementById("loginView").classList.remove("hidden");
+        document.getElementById("appView").classList.add("hidden");
+        document.getElementById("bottomNav").classList.add("hidden");
+        document.getElementById("userBar").classList.add("hidden");
+        return;
+      }
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("bottomNav").classList.remove("hidden");
+      document.getElementById("userBar").classList.remove("hidden");
+      document.getElementById("userEmail").textContent = user.email || "";
+
+      unsubs.push(onSnapshot(query(collection(db, "entries"), orderBy("date", "desc")), (snap) => {
+        allEntries = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        document.getElementById("syncStatus").textContent = snap.metadata.hasPendingWrites ? "送信待ち..." : "同期済み";
+        renderAll();
+      }));
+
+      unsubs.push(onSnapshot(collection(db, "fixedExpenses"), (snap) => {
+        fixedRules = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderFixedEditorRows(fixedRules);
+        renderAll();
+      }));
+
+      unsubs.push(onSnapshot(collection(db, "savingsPlans"), (snap) => {
+        savingsItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderSavings();
+      }));
+
+      unsubs.push(onSnapshot(collection(db, "nisaRecords"), (snap) => {
+        nisaItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderNisa();
+      }));
+
+      unsubs.push(onSnapshot(doc(db, "settings", "rules"), (snap) => {
+        if (snap.exists() && document.activeElement !== document.getElementById("rulesText")) {
+          document.getElementById("rulesText").value = snap.data().text || "";
+        }
+      }));
+    });
+
+    document.getElementById("entryForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const user = auth.currentUser;
+      if (!user) return;
+      await addDoc(collection(db, "entries"), {
+        date: document.getElementById("date").value,
+        amount: Number(document.getElementById("amount").value),
+        category: document.getElementById("category").value,
+        paidBy: document.getElementById("paidBy").value,
+        place: document.getElementById("place").value.trim(),
+        memo: document.getElementById("memo").value.trim(),
+        createdByUid: user.uid,
+        createdAt: serverTimestamp()
+      });
+      document.getElementById("amount").value = "";
+      document.getElementById("place").value = "";
+      document.getElementById("memo").value = "";
+    });
+
+    document.getElementById("monthPicker").addEventListener("change", renderAll);
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        ALL_TABS.forEach((name) => {
+          document.getElementById("tab-" + name).classList.toggle("hidden", name !== target);
+        });
+        if (target === "chart") renderChart();
+      });
+    });
+
+    function renderAll() {
+      const monthEntries = getMonthEntries();
+      const fixedSum = monthEntries.filter((i) => i.isFixed).reduce((s, i) => s + Number(i.amount || 0), 0);
+      const varSum = monthEntries.filter((i) => !i.isFixed).reduce((s, i) => s + Number(i.amount || 0), 0);
+      document.getElementById("monthTotal").textContent = yen(fixedSum + varSum);
+      document.getElementById("monthBreakdown").textContent = `変動: ${yen(varSum)} / 固定: ${yen(fixedSum)}`;
+      renderList(monthEntries);
+      renderCalendar(monthEntries);
+      if (!document.getElementById("tab-chart").classList.contains("hidden")) renderChart();
+    }
+
+    function renderList(entries) {
+      const container = document.getElementById("entryList");
+      if (!entries.length) {
+        container.innerHTML = '<div class="status">この月の明細はありません。</div>';
+        return;
+      }
+      container.innerHTML = "";
+      entries.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "entry-item";
+        const badge = item.isFixed ? '<span class="badge-fixed">固定</span>' : "";
         row.innerHTML = `
           <div>
-            <div><strong>${title}</strong></div>
-            <div class="entry-meta">${meta}</div>
+            <div><strong>${escapeHtml(item.place || item.category || "支出")}</strong>${badge}</div>
+            <div class="entry-meta">${escapeHtml(item.date || "")} · ${escapeHtml(item.category || "")} · ${escapeHtml(item.paidBy || "")}${item.memo ? " · " + escapeHtml(item.memo) : ""}</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <span class="entry-amount">${yen(item.amount)}</span>
-            <button class="btn btn-danger" type="button" data-id="${escapeHtml(item.id)}">削除</button>
+            ${item.isFixed ? "" : `<button class="btn btn-danger" type="button" data-id="${escapeHtml(item.id)}">削除</button>`}
           </div>
-        `; // HTMLテンプレート終了
-        row.addEventListener("click", () => startEdit(item)); // 行タップで編集画面を開く
-        const delBtn = row.querySelector("button"); // 削除ボタンを取得
-        delBtn.addEventListener("click", async (e) => { // 削除ボタンが押された時
-          e.stopPropagation(); // 行クリック（編集開始）への伝播を止める
-          await deleteEntry(item.id); // 削除実行
-        }); // 削除イベント終了
-        container.appendChild(row); // 一覧に追加
-      }); // forEach終了
-    } // renderList終了
+        `;
+        const delBtn = row.querySelector("button");
+        if (delBtn) {
+          delBtn.addEventListener("click", () => deleteDoc(doc(db, "entries", item.id)));
+        }
+        container.appendChild(row);
+      });
+    }
 
-    function renderCalendar(entries) { // 日別カレンダーを描画する関数
-      const [y, m] = monthPicker.value.split("-").map(Number); // 選択中の年と月を数値で取得
-      const grid = document.getElementById("calendarGrid"); // カレンダー枠を取得
-      grid.innerHTML = ""; // 中身をリセット
-      ["日", "月", "火", "水", "木", "金", "土"].forEach((d) => { // 曜日ヘッダーを作成
-        const h = document.createElement("div"); // 曜日用のdiv
-        h.className = "cal-head"; // 見た目クラス付与
-        h.textContent = d; // 曜日文字をセット
-        grid.appendChild(h); // グリッドに追加
-      }); // 曜日ヘッダー終了
+    function renderCalendar(entries) {
+      const [y, m] = document.getElementById("monthPicker").value.split("-").map(Number);
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
+      ["日", "月", "火", "水", "木", "金", "土"].forEach((d) => {
+        const h = document.createElement("div");
+        h.className = "cal-head";
+        h.textContent = d;
+        grid.appendChild(h);
+      });
+      const firstDay = new Date(y, m - 1, 1).getDay();
+      const lastDate = new Date(y, m, 0).getDate();
+      for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement("div"));
 
-      const firstDay = new Date(y, m - 1, 1).getDay(); // 月初1日の曜日（0=日曜〜6=土曜）
-      const lastDate = new Date(y, m, 0).getDate(); // その月の最終日（28〜31）
+      const sums = {};
+      entries.forEach((item) => {
+        sums[item.date] = (sums[item.date] || 0) + Number(item.amount || 0);
+      });
 
-      for (let i = 0; i < firstDay; i++) { // 1日より前の空白マスを埋める
-        grid.appendChild(document.createElement("div")); // 空divを追加
-      } // for終了
+      for (let day = 1; day <= lastDate; day++) {
+        const dateStr = `${y}-${String(m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "cal-day" + (dateStr === selectedDate ? " selected" : "");
+        cell.innerHTML = `<div>${day}</div>${sums[dateStr] ? `<div class="cal-sum">${yen(sums[dateStr])}</div>` : ""}`;
+        cell.addEventListener("click", () => {
+          selectedDate = dateStr;
+          renderCalendar(entries);
+          renderSelectedDay(entries);
+        });
+        grid.appendChild(cell);
+      }
+      renderSelectedDay(entries);
+    }
 
-      const sums = {}; // 日付ごとの合計金額をためるオブジェクト
-      entries.forEach((item) => { // 月内の明細を集計
-        sums[item.date] = (sums[item.date] || 0) + Number(item.amount || 0); // 日付キーに加算
-      }); // forEach終了
+    function renderSelectedDay(entries) {
+      const list = document.getElementById("selectedDayList");
+      const dayEntries = entries.filter((item) => item.date === selectedDate);
+      if (!dayEntries.length) {
+        list.innerHTML = `<div class="status">${escapeHtml(selectedDate)} の明細はありません。</div>`;
+        return;
+      }
+      list.innerHTML = `<div class="status" style="margin-bottom:6px;">${escapeHtml(selectedDate)} の明細</div>` +
+        dayEntries.map((i) => `
+          <div class="entry-item">
+            <span>${escapeHtml(i.place || i.category)}（${escapeHtml(i.paidBy || "")}）${i.isFixed ? '<span class="badge-fixed">固定</span>' : ""}</span>
+            <strong>${yen(i.amount)}</strong>
+          </div>
+        `).join("");
+    }
 
-      for (let day = 1; day <= lastDate; day++) { // 1日〜最終日までマスを作る
-        const dateStr = `${y}-${String(m).padStart(2, "0")}-${String(day).padStart(2, "0")}`; // YYYY-MM-DD形式に整形
-        const cell = document.createElement("button"); // 日付マスのボタンを作成
-        cell.type = "button"; // submit扱いにならないよう指定
-        cell.className = "cal-day" + (dateStr === selectedDate ? " selected" : ""); // 選択日なら強調クラス付与
-        cell.innerHTML = `<div>${day}</div>${sums[dateStr] ? `<div class="cal-sum">${yen(sums[dateStr])}</div>` : ""}`; // 日付と合計を表示
-        cell.addEventListener("click", () => { // 日付マスを押した時
-          selectedDate = dateStr; // 選択日を更新
-          renderCalendar(entries); // 強調枠を更新するため再描画
-          renderSelectedDay(entries); // 下部の日別明細を更新
-        }); // clickイベント終了
-        grid.appendChild(cell); // カレンダーに追加
-      } // for終了
-      renderSelectedDay(entries); // 初回・更新時にも選択日の明細を表示
-    } // renderCalendar終了
-
-    function renderSelectedDay(entries) { // カレンダー下で選んだ日の明細を表示する関数
-      const list = document.getElementById("selectedDayList"); // 表示領域を取得
-      const dayEntries = entries.filter((item) => item.date === selectedDate); // 選択日と一致する明細だけ抽出
-      if (!dayEntries.length) { // 0件の場合
-        list.innerHTML = `<div class="status">${escapeHtml(selectedDate)} の明細はありません。</div>`; // 空メッセージ
-        return; // 処理終了
-      } // if終了
-      list.innerHTML = `<div class="status" style="margin-bottom:6px;">${escapeHtml(selectedDate)} の明細（タップで編集）</div>`; // 見出しをセット
-      dayEntries.forEach((item) => { // 選択日の明細行をDOM生成
-        const row = document.createElement("div"); // 行要素を作成
-        row.className = "entry-item"; // 一覧と同じ行スタイルを適用
-        const label = `${escapeHtml(item.place || item.category || "支出")}（${escapeHtml(item.paidBy || "")}）`; // 表示名
-        row.innerHTML = `<span>${label}</span><strong>${yen(item.amount)}</strong>`; // 名称と金額
-        row.addEventListener("click", () => startEdit(item)); // タップで編集画面へ遷移
-        list.appendChild(row); // 表示領域へ追加
-      }); // forEach終了
-    } // renderSelectedDay終了
-
-    function renderChart() { // カテゴリ別のドーナツグラフを描く関数
-      const entries = getMonthEntries(); // 今月分の明細を取得
-      const totals = {}; // カテゴリごとの合計を入れるオブジェクト
-      entries.forEach((item) => { // 集計ループ
-        const key = item.category || "その他"; // カテゴリ名がなければ「その他」
-        totals[key] = (totals[key] || 0) + Number(item.amount || 0); // カテゴリ別に加算
-      }); // forEach終了
-      const labels = Object.keys(totals); // グラフのラベル（カテゴリ名）配列
-      const values = Object.values(totals); // グラフの値（合計金額）配列
-      const ctx = document.getElementById("categoryChart"); // 描画先canvas要素を取得
-
-      if (chartInstance) chartInstance.destroy(); // 前回のグラフが残っていれば破棄して重ね描きを防ぐ
-      chartInstance = new Chart(ctx, { // 新しいChart.jsインスタンスを作成
-        type: "doughnut", // ドーナツグラフを指定
-        data: { // グラフのデータ設定
-          labels: labels.length ? labels : ["データなし"], // データ0件時は「データなし」
-          datasets: [{ // データセット配列
-            data: values.length ? values : [1], // 0件時はダミーの1で枠だけ表示
-            backgroundColor: ["#0f172a", "#0f766e", "#d97706", "#2563eb", "#dc2626", "#7c3aed", "#64748b"] // 各カテゴリの色
-          }] // datasets終了
-        }, // data終了
-        options: { responsive: true, plugins: { legend: { position: "bottom" } } } // 画面幅追従＆凡例を下表示
-      }); // new Chart終了
-    } // renderChart終了
-
-    if ("serviceWorker" in navigator) { // ブラウザがService Workerに対応しているか確認
-      window.addEventListener("load", () => { // ページの読み込み完了後に実行
-        navigator.serviceWorker.register("./sw.js").catch(() => {}); // オフライン/PWA用のsw.jsを登録（エラーは無視）
-      }); // loadイベント終了
-    } // if終了
-  </script> <!-- JavaScript終了 -->
-</body> <!-- body終了 -->
-</html> <!-- HTML文書終了 -->
+    function renderChart() {
+      const entries = getMonthEntries();
+      const totals = {};
+      entries.forEach((item) => {
+        const key = item.category || "その他";
+        totals[key] = (totals[key] || 0) + Number(item.amount || 0);
+      });
+      const labels = Object.keys(totals);
+      const values = Object.values(totals);
+      const ctx = document.getElementById("categoryChart");
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: labels.length ? labels : ["データなし"],
+          datasets: [{
+            data: values.length ? values : [1],
+            backgroundColor: ["#0f172a", "#0f766e", "#d97706", "#2563eb", "#dc2626", "#7c3aed", "#64748b"]
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+      });
+    }
+  </script>
+</body>
+</html>
