@@ -43,6 +43,7 @@
       gap: 8px; /* 要素間の間隔 */
     } /* header終了 */
     h1 { font-size: 17px; margin: 0; } /* アプリタイトルのサイズと余白 */
+    h3 { font-size: 14px; margin: 16px 0 8px; } /* セクション小見出し */
     .user-bar { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); } /* ログイン情報バー */
     .btn { /* 汎用ボタンの見た目 */
       border: 1px solid var(--border); /* 枠線 */
@@ -77,7 +78,6 @@
     } /* .card終了 */
     .grid { display: grid; gap: 10px; } /* 縦積みグリッド */
     .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* 2列均等グリッド */
-    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* 3列均等グリッド */
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; } /* フォームラベル */
     input, select, textarea { /* 入力コントロール共通スタイル */
       width: 100%; /* 横幅いっぱい */
@@ -95,17 +95,17 @@
     .status { font-size: 12px; color: var(--muted); } /* 補助ステータス表示 */
     .fixed-header { /* 固定支出の列見出し */
       display: grid; /* グリッド配置 */
-      grid-template-columns: 68px minmax(0, 1fr) 92px auto; /* 日付・内容（広め）・金額・削除ボタン */
+      grid-template-columns: 68px minmax(0, 1fr) 92px auto; /* 日付・内容・金額・削除 */
       gap: 6px; /* 列間ギャップ */
       align-items: center; /* 上下中央揃え */
       font-size: 12px; /* 小さめ文字 */
       color: var(--muted); /* 補助色 */
-      padding: 0 8px 4px; /* 左右・下余白 */
+      padding: 0 8px 4px; /* 余白 */
       font-weight: 600; /* 半太字 */
     } /* .fixed-header終了 */
     .fixed-row { /* 固定支出の入力行 */
       display: grid; /* グリッド配置 */
-      grid-template-columns: 68px minmax(0, 1fr) 92px auto; /* 日付・内容・金額・削除ボタン */
+      grid-template-columns: 68px minmax(0, 1fr) 92px auto; /* 日付・内容・金額・削除 */
       gap: 6px; /* 列間ギャップ */
       align-items: center; /* 上下中央揃え */
       padding: 8px; /* 内側余白 */
@@ -113,29 +113,42 @@
       border-radius: 10px; /* 角丸 */
       background: #f8fafc; /* 薄い背景色 */
     } /* .fixed-row終了 */
-    .fixed-period { /* 適用開始日・適用終了日の2列枠 */
+    .fixed-period { /* 適用開始日・終了日の2列枠 */
       grid-column: 1 / -1; /* 全列に広げる */
       display: grid; /* グリッド配置 */
       grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2列均等 */
       gap: 8px; /* 列間ギャップ */
       margin-top: 4px; /* 上マージン */
     } /* .fixed-period終了 */
-    .fixed-row-meta { /* 行下の反映開始日メモ */
-      grid-column: 1 / -1; /* 全列に広げる */
-      font-size: 11px; /* 極小文字 */
-      color: var(--muted); /* 補助色 */
-    } /* .fixed-row-meta終了 */
-    .entry-item { /* 明細行のレイアウト */
+    .fixed-row-meta { grid-column: 1 / -1; font-size: 11px; color: var(--muted); } /* 反映開始日メモ */
+    .settlement-box { /* 月別清算の各ブロック */
+      border: 1px solid var(--border); /* 枠線 */
+      border-radius: 10px; /* 角丸 */
+      padding: 12px; /* 内側余白 */
+      background: #f8fafc; /* 薄い背景 */
+      margin-bottom: 12px; /* 下マージン */
+    } /* .settlement-box終了 */
+    .ratio-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; } /* 前提比率バー */
+    .ratio-input { width: 78px !important; text-align: right; } /* 比率入力幅 */
+    .table-wrap { overflow-x: auto; } /* スマホ横スクロール対応 */
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; } /* 表共通 */
+    .data-table th, .data-table td { border: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: middle; } /* セル余白 */
+    .data-table th { background: #f1f5f9; font-weight: 600; white-space: nowrap; } /* ヘッダーセル */
+    .num { text-align: right !important; white-space: nowrap; } /* 数値右寄せ */
+    .check-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 6px 0; font-size: 13px; } /* チェック行 */
+    .check-left { display: flex; align-items: center; gap: 8px; } /* チェック＋文言 */
+    .check-left input[type="checkbox"] { width: 18px; height: 18px; margin: 0; } /* チェックサイズ */
+    .entry-item { /* 明細行 */
       display: flex; /* 横並び */
       justify-content: space-between; /* 左右配置 */
       align-items: center; /* 上下中央揃え */
-      gap: 12px; /* 要素間ギャップ */
+      gap: 12px; /* ギャップ */
       padding: 12px 0; /* 上下余白 */
       border-bottom: 1px solid var(--border); /* 区切り線 */
     } /* .entry-item終了 */
-    .entry-item:last-child { border-bottom: none; } /* 最終行の区切り線を消す */
-    .entry-meta { font-size: 12px; color: var(--muted); } /* 明細補足行 */
-    .entry-amount { font-weight: 700; white-space: nowrap; } /* 明細金額 */
+    .entry-item:last-child { border-bottom: none; } /* 最終行の区切り線なし */
+    .entry-meta { font-size: 12px; color: var(--muted); } /* 明細補足 */
+    .entry-amount { font-weight: 700; white-space: nowrap; } /* 金額 */
     .badge-fixed { /* 「固定」バッジ */
       display: inline-block; /* インラインブロック */
       font-size: 10px; /* 小さめ文字 */
@@ -149,7 +162,7 @@
     .calendar-grid { /* カレンダー7列グリッド */
       display: grid; /* グリッド配置 */
       grid-template-columns: repeat(7, 1fr); /* 7列均等 */
-      gap: 4px; /* マス間ギャップ */
+      gap: 4px; /* ギャップ */
       text-align: center; /* 中央揃え */
     } /* .calendar-grid終了 */
     .cal-head { font-size: 12px; color: var(--muted); padding: 4px 0; } /* 曜日見出し */
@@ -158,15 +171,15 @@
       border-radius: 8px; /* 角丸 */
       min-height: 60px; /* 最低高さ */
       padding: 4px; /* 内側余白 */
-      font-size: 12px; /* 日付文字サイズ */
+      font-size: 12px; /* 文字サイズ */
       background: #fff; /* 白背景 */
       text-align: left; /* 左寄せ */
-      cursor: pointer; /* ポインター表示 */
+      cursor: pointer; /* ポインター */
     } /* .cal-day終了 */
-    .cal-day.selected { outline: 2px solid var(--accent); } /* 選択中日付の強調枠 */
-    .cal-sum { font-size: 10px; color: #0f766e; font-weight: 600; margin-top: 2px; word-break: break-all; } /* 日別合計表示 */
+    .cal-day.selected { outline: 2px solid var(--accent); } /* 選択強調 */
+    .cal-sum { font-size: 10px; color: #0f766e; font-weight: 600; margin-top: 2px; word-break: break-all; } /* 日別合計 */
     .tabs { /* 下部固定タブバー（4列×2段） */
-      position: fixed; /* 画面下部に固定 */
+      position: fixed; /* 画面下部固定 */
       left: 0; right: 0; bottom: 0; /* 横幅いっぱい */
       background: #fff; /* 白背景 */
       border-top: 1px solid var(--border); /* 上部区切り線 */
@@ -180,22 +193,22 @@
       padding: 9px 4px; /* 余白 */
       font-size: 12px; /* 文字サイズ */
       color: var(--muted); /* 非選択色 */
-      cursor: pointer; /* ポインター表示 */
+      cursor: pointer; /* ポインター */
       border-bottom: 1px solid #f1f5f9; /* 段の区切り線 */
     } /* .tab-btn終了 */
-    .tab-btn.active { color: var(--text); font-weight: 700; background: #f1f5f9; } /* 選択中タブ強調 */
-    .hidden { display: none !important; } /* 強制非表示クラス */
+    .tab-btn.active { color: var(--text); font-weight: 700; background: #f1f5f9; } /* 選択中強調 */
+    .hidden { display: none !important; } /* 強制非表示 */
     .row-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } /* アクション横並び */
   </style> <!-- CSS終了 -->
 </head> <!-- head終了 -->
 <body> <!-- 本文開始 -->
   <header> <!-- 上部ヘッダー開始 -->
     <h1>小島家 家計簿</h1> <!-- アプリ名 -->
-    <div id="userBar" class="user-bar hidden"> <!-- ログイン中ユーザーバー -->
-      <span id="userEmail"></span> <!-- ログイン中メール表示 -->
+    <div id="userBar" class="user-bar hidden"> <!-- ログイン中バー -->
+      <span id="userEmail"></span> <!-- ログイン中メール -->
       <button id="logoutBtn" class="btn" type="button">ログアウト</button> <!-- ログアウトボタン -->
     </div> <!-- userBar終了 -->
-  </header> <!-- 上部ヘッダー終了 -->
+  </header> <!-- ヘッダー終了 -->
 
   <main class="container"> <!-- メイン領域開始 -->
     <section id="loginView" class="card"> <!-- ログイン画面 -->
@@ -211,25 +224,25 @@
         </div> <!-- パスワード欄終了 -->
         <button class="btn btn-primary" type="submit">ログイン</button> <!-- 送信ボタン -->
       </form> <!-- loginForm終了 -->
-      <div id="loginError" class="error"></div> <!-- ログインエラー表示 -->
+      <div id="loginError" class="error"></div> <!-- ログインエラー -->
     </section> <!-- loginView終了 -->
 
-    <section id="appView" class="hidden"> <!-- アプリ本体（ログイン後表示） -->
+    <section id="appView" class="hidden"> <!-- アプリ本体 -->
       <div id="monthSummaryCard" class="card summary"> <!-- 月合計カード（対象タブのみ表示） -->
-        <div> <!-- 合計・内訳側 -->
+        <div> <!-- 合計・内訳 -->
           <div class="status" id="syncStatus">同期中...</div> <!-- 同期状態 -->
-          <div class="total" id="monthTotal">¥0</div> <!-- 月合計金額 -->
-          <div class="status" id="monthBreakdown">変動: ¥0 / 固定: ¥0</div> <!-- 変動・固定内訳 -->
-        </div> <!-- 合計側終了 -->
-        <div> <!-- 月選択側 -->
+          <div class="total" id="monthTotal">¥0</div> <!-- 月合計 -->
+          <div class="status" id="monthBreakdown">変動: ¥0 / 固定: ¥0</div> <!-- 内訳 -->
+        </div> <!-- 合計・内訳終了 -->
+        <div> <!-- 月選択 -->
           <input id="monthPicker" type="month" /> <!-- 対象月ピッカー -->
-        </div> <!-- 月選択側終了 -->
+        </div> <!-- 月選択終了 -->
       </div> <!-- monthSummaryCard終了 -->
 
       <div id="tab-input" class="card"> <!-- 入力タブ -->
         <h2 style="margin:0 0 12px;font-size:16px;">支出を入力</h2> <!-- 見出し -->
         <form id="entryForm" class="grid"> <!-- 支出登録フォーム -->
-          <div class="grid grid-2"> <!-- 日付・金額2列 -->
+          <div class="grid grid-2"> <!-- 日付・金額 -->
             <div> <!-- 日付 -->
               <label for="date">日付</label> <!-- ラベル -->
               <input id="date" type="date" required /> <!-- 日付入力 -->
@@ -239,7 +252,7 @@
               <input id="amount" type="number" min="1" step="1" required /> <!-- 金額入力 -->
             </div> <!-- 金額終了 -->
           </div> <!-- 2列終了 -->
-          <div class="grid grid-2"> <!-- カテゴリ・支払者2列 -->
+          <div class="grid grid-2"> <!-- カテゴリ・支払者 -->
             <div> <!-- カテゴリ -->
               <label for="category">カテゴリ</label> <!-- ラベル -->
               <select id="category"> <!-- カテゴリ選択 -->
@@ -272,13 +285,13 @@
           </div> <!-- メモ終了 -->
           <button class="btn btn-primary" type="submit">保存して同期</button> <!-- 保存ボタン -->
         </form> <!-- entryForm終了 -->
-        <div id="formError" class="error"></div> <!-- フォームエラー -->
+        <div id="formError" class="error"></div> <!-- エラー表示 -->
       </div> <!-- 入力タブ終了 -->
 
       <div id="tab-fixed" class="card hidden"> <!-- 固定支出タブ -->
         <div class="row-actions" style="justify-content:space-between;margin-bottom:10px;"> <!-- ヘッダー行 -->
           <h2 style="margin:0;font-size:16px;">固定支出</h2> <!-- 見出し -->
-          <button id="addFixedRowBtn" class="btn" type="button">＋</button> <!-- 行追加ボタン -->
+          <button id="addFixedRowBtn" class="btn" type="button">＋</button> <!-- 行追加 -->
         </div> <!-- ヘッダー行終了 -->
         <p class="status" style="margin:0 0 12px;"> <!-- 仕様説明 -->
           適用開始日〜適用終了日の範囲内だけ反映されます。適用終了日が空欄なら無期限で反映し、入力するとその日以降の反映が消えます。 <!-- 説明文 -->
@@ -287,61 +300,136 @@
           <span>日付</span> <!-- 日付見出し -->
           <span>内容</span> <!-- 内容見出し -->
           <span>金額</span> <!-- 金額見出し -->
-          <span></span> <!-- 削除列の空き -->
+          <span></span> <!-- 削除列 -->
         </div> <!-- 列見出し終了 -->
-        <div id="fixedRows" class="grid"></div> <!-- 固定支出行コンテナ -->
-        <div class="row-actions" style="margin-top:12px;"> <!-- 保存ボタン行 -->
+        <div id="fixedRows" class="grid"></div> <!-- 行コンテナ -->
+        <div class="row-actions" style="margin-top:12px;"> <!-- 保存行 -->
           <button id="saveFixedBtn" class="btn btn-primary" type="button">固定支出を保存</button> <!-- 保存ボタン -->
-        </div> <!-- 保存ボタン行終了 -->
+        </div> <!-- 保存行終了 -->
         <div id="fixedError" class="error"></div> <!-- エラー表示 -->
       </div> <!-- 固定支出タブ終了 -->
 
-      <div id="tab-savings" class="card hidden"> <!-- 積立貯金タブ -->
-        <h2 style="margin:0 0 12px;font-size:16px;">積立貯金</h2> <!-- 見出し -->
-        <form id="savingsForm" class="grid"> <!-- 積立登録フォーム -->
-          <div class="grid grid-3"> <!-- 3列入力 -->
-            <div> <!-- 目的 -->
-              <label for="savingsName">目的・口座名</label> <!-- ラベル -->
-              <input id="savingsName" type="text" placeholder="住宅・旅行など" required /> <!-- 目的入力 -->
-            </div> <!-- 目的終了 -->
-            <div> <!-- 毎月積立額 -->
-              <label for="savingsMonthly">毎月積立額（円）</label> <!-- ラベル -->
-              <input id="savingsMonthly" type="number" min="0" step="1" required /> <!-- 積立額入力 -->
-            </div> <!-- 毎月積立額終了 -->
-            <div> <!-- 現在残高 -->
-              <label for="savingsBalance">現在残高（円）</label> <!-- ラベル -->
-              <input id="savingsBalance" type="number" min="0" step="1" required /> <!-- 残高入力 -->
-            </div> <!-- 現在残高終了 -->
-          </div> <!-- 3列終了 -->
-          <button class="btn btn-primary" type="submit">積立を追加</button> <!-- 追加ボタン -->
-        </form> <!-- savingsForm終了 -->
-        <div id="savingsList" style="margin-top:12px;"></div> <!-- 積立一覧 -->
-      </div> <!-- 積立貯金タブ終了 -->
+      <div id="tab-settlement" class="card hidden"> <!-- 月別清算タブ -->
+        <div class="row-actions" style="justify-content:space-between;margin-bottom:12px;"> <!-- トップ年月バー -->
+          <h2 style="margin:0;font-size:16px;">月別清算</h2> <!-- 見出し -->
+          <input id="settlementMonthPicker" type="month" style="width:auto;" /> <!-- 清算対象年月 -->
+        </div> <!-- トップ年月バー終了 -->
 
-      <div id="tab-nisa" class="card hidden"> <!-- NISAタブ -->
-        <h2 style="margin:0 0 12px;font-size:16px;">NISA</h2> <!-- 見出し -->
-        <form id="nisaForm" class="grid"> <!-- NISA登録フォーム -->
-          <div class="grid grid-3"> <!-- 3列入力 -->
-            <div> <!-- 名義 -->
-              <label for="nisaHolder">名義</label> <!-- ラベル -->
-              <select id="nisaHolder"> <!-- 名義選択 -->
-                <option value="成">成</option> <!-- 選択肢 -->
-                <option value="汐">汐</option> <!-- 選択肢 -->
-              </select> <!-- select終了 -->
-            </div> <!-- 名義終了 -->
-            <div> <!-- 毎月積立額 -->
-              <label for="nisaMonthly">毎月積立額（円）</label> <!-- ラベル -->
-              <input id="nisaMonthly" type="number" min="0" step="1" required /> <!-- 積立額入力 -->
-            </div> <!-- 毎月積立額終了 -->
-            <div> <!-- 累計評価額 -->
-              <label for="nisaTotal">累計評価額（円）</label> <!-- ラベル -->
-              <input id="nisaTotal" type="number" min="0" step="1" required /> <!-- 評価額入力 -->
-            </div> <!-- 累計評価額終了 -->
-          </div> <!-- 3列終了 -->
-          <button class="btn btn-primary" type="submit">NISA記録を保存</button> <!-- 保存ボタン -->
-        </form> <!-- nisaForm終了 -->
-        <div id="nisaList" style="margin-top:12px;"></div> <!-- NISA一覧 -->
-      </div> <!-- NISAタブ終了 -->
+        <div class="settlement-box"> <!-- 前提比率ブロック -->
+          <div class="ratio-bar"> <!-- 比率入力行 -->
+            <strong>前提比率</strong> <!-- 見出し -->
+            <span>成:</span> <!-- ラベル -->
+            <input id="ratioNaruInput" type="number" min="0" max="100" step="1" class="ratio-input" value="60" /> <!-- 成比率入力 -->
+            <span>%</span> <!-- 単位 -->
+            <span>汐: <strong id="ratioShioText">40</strong>%</span> <!-- 汐比率自動表示 -->
+          </div> <!-- 比率入力行終了 -->
+        </div> <!-- 前提比率ブロック終了 -->
+
+        <div class="settlement-box"> <!-- 積立ブロック -->
+          <div class="row-actions" style="justify-content:space-between;margin-bottom:8px;"> <!-- 積立見出し＋追加 -->
+            <strong>積立</strong> <!-- 見出し -->
+            <button id="addSavingsRowBtn" class="btn" type="button">＋</button> <!-- 行追加 -->
+          </div> <!-- 積立見出し終了 -->
+          <div class="table-wrap"> <!-- 横スクロール枠 -->
+            <table class="data-table"> <!-- 積立テーブル -->
+              <thead> <!-- ヘッダー -->
+                <tr> <!-- 列定義 -->
+                  <th>積立内容</th> <!-- 内容列 -->
+                  <th>今月の積立金額</th> <!-- 今月列 -->
+                  <th>累計の積立金額</th> <!-- 累計列 -->
+                  <th></th> <!-- 削除列 -->
+                </tr> <!-- 列定義終了 -->
+              </thead> <!-- ヘッダー終了 -->
+              <tbody id="savingsRowsBody"></tbody> <!-- 積立行コンテナ -->
+            </table> <!-- テーブル終了 -->
+          </div> <!-- 横スクロール枠終了 -->
+        </div> <!-- 積立ブロック終了 -->
+
+        <div class="settlement-box"> <!-- 積立清算ブロック -->
+          <strong>積立清算</strong> <!-- 見出し -->
+          <div id="savingsTotalText" style="margin:6px 0 8px;font-weight:600;">積立合計 ¥0</div> <!-- 積立合計 -->
+          <div class="check-row"> <!-- 成の入金チェック -->
+            <label class="check-left"> <!-- チェックラベル -->
+              <input id="checkSavingsNaru" type="checkbox" /> <!-- チェックボックス -->
+              <span id="savingsNaruText">成は共通口座へ ¥0 を入金すること。</span> <!-- 案内文 -->
+            </label> <!-- ラベル終了 -->
+            <span id="savingsNaruTime" class="status"></span> <!-- チェック日時 -->
+          </div> <!-- チェック行終了 -->
+          <div class="check-row"> <!-- 汐の入金チェック -->
+            <label class="check-left"> <!-- チェックラベル -->
+              <input id="checkSavingsShio" type="checkbox" /> <!-- チェックボックス -->
+              <span id="savingsShioText">汐は共通口座へ ¥0 を入金すること。</span> <!-- 案内文 -->
+            </label> <!-- ラベル終了 -->
+            <span id="savingsShioTime" class="status"></span> <!-- チェック日時 -->
+          </div> <!-- チェック行終了 -->
+        </div> <!-- 積立清算ブロック終了 -->
+
+        <div class="settlement-box"> <!-- 立て替え清算ブロック -->
+          <strong>立て替え清算</strong> <!-- 見出し -->
+          <div id="expenseTotalText" style="margin:6px 0 8px;font-weight:600;">今月の支出合計 ¥0。比率を反映すると</div> <!-- 支出合計 -->
+          <div class="table-wrap"> <!-- 表枠 -->
+            <table class="data-table"> <!-- 立て替え表 -->
+              <thead> <!-- ヘッダー -->
+                <tr> <!-- 列定義 -->
+                  <th>担当</th> <!-- 担当列 -->
+                  <th>比率</th> <!-- 比率列 -->
+                  <th>立て替え</th> <!-- 立て替え列 -->
+                  <th>過不足</th> <!-- 過不足列 -->
+                </tr> <!-- 列定義終了 -->
+              </thead> <!-- ヘッダー終了 -->
+              <tbody> <!-- ボディ -->
+                <tr> <!-- 成行 -->
+                  <td>成</td> <!-- 名前 -->
+                  <td id="advRatioNaru" class="num">¥0</td> <!-- 比率分 -->
+                  <td id="advPaidNaru" class="num">¥0</td> <!-- 立て替え分 -->
+                  <td id="advDiffNaru" class="num">¥0</td> <!-- 過不足 -->
+                </tr> <!-- 成行終了 -->
+                <tr> <!-- 汐行 -->
+                  <td>汐</td> <!-- 名前 -->
+                  <td id="advRatioShio" class="num">¥0</td> <!-- 比率分 -->
+                  <td id="advPaidShio" class="num">¥0</td> <!-- 立て替え分 -->
+                  <td id="advDiffShio" class="num">¥0</td> <!-- 過不足 -->
+                </tr> <!-- 汐行終了 -->
+              </tbody> <!-- ボディ終了 -->
+            </table> <!-- テーブル終了 -->
+          </div> <!-- 表枠終了 -->
+          <div class="check-row" style="margin-top:8px;"> <!-- 精算入金チェック -->
+            <label class="check-left"> <!-- チェックラベル -->
+              <input id="checkAdvancePaid" type="checkbox" /> <!-- チェックボックス -->
+              <span id="advanceSettlementText">過不足なし</span> <!-- 精算文言 -->
+            </label> <!-- ラベル終了 -->
+            <span id="advancePaidTime" class="status"></span> <!-- チェック日時 -->
+          </div> <!-- チェック行終了 -->
+        </div> <!-- 立て替え清算ブロック終了 -->
+
+        <div class="settlement-box"> <!-- NISAブロック -->
+          <div class="row-actions" style="justify-content:space-between;margin-bottom:8px;"> <!-- 見出し＋追加 -->
+            <strong>NISA</strong> <!-- 見出し -->
+            <button id="addNisaRowBtn" class="btn" type="button">＋</button> <!-- 行追加 -->
+          </div> <!-- 見出し終了 -->
+          <div class="table-wrap"> <!-- 表枠 -->
+            <table class="data-table"> <!-- NISAテーブル -->
+              <thead> <!-- ヘッダー -->
+                <tr> <!-- 列定義 -->
+                  <th>担当</th> <!-- 担当列 -->
+                  <th>目的</th> <!-- 目的列 -->
+                  <th>月額</th> <!-- 月額列 -->
+                  <th>累計投資元本</th> <!-- 元本列 -->
+                  <th>評価額（年利5%）</th> <!-- 評価額列 -->
+                  <th></th> <!-- 削除列 -->
+                </tr> <!-- 列定義終了 -->
+              </thead> <!-- ヘッダー終了 -->
+              <tbody id="nisaRowsBody"></tbody> <!-- NISA行コンテナ -->
+            </table> <!-- テーブル終了 -->
+          </div> <!-- 表枠終了 -->
+        </div> <!-- NISAブロック終了 -->
+
+        <div class="row-actions"> <!-- 保存行 -->
+          <button id="saveSettlementBtn" class="btn btn-primary" type="button">この月の清算を保存</button> <!-- 保存ボタン -->
+          <span id="settlementStatus" class="status"></span> <!-- 保存結果 -->
+        </div> <!-- 保存行終了 -->
+        <div id="settlementError" class="error"></div> <!-- エラー表示 -->
+      </div> <!-- 月別清算タブ終了 -->
 
       <div id="tab-calendar" class="card hidden"> <!-- カレンダータブ -->
         <h2 style="margin:0 0 12px;font-size:16px;">日別カレンダー</h2> <!-- 見出し -->
@@ -356,7 +444,7 @@
 
       <div id="tab-chart" class="card hidden"> <!-- グラフタブ -->
         <h2 style="margin:0 0 12px;font-size:16px;">カテゴリ別グラフ</h2> <!-- 見出し -->
-        <canvas id="categoryChart" height="240"></canvas> <!-- グラフ描画キャンバス -->
+        <canvas id="categoryChart" height="240"></canvas> <!-- グラフキャンバス -->
       </div> <!-- グラフタブ終了 -->
 
       <div id="tab-rules" class="card hidden"> <!-- ルールタブ -->
@@ -367,7 +455,7 @@
             <textarea id="rulesText" rows="8" placeholder="例：共通口座から引き落とすもの、立替精算のタイミングなど"></textarea> <!-- ルール入力 -->
           </div> <!-- テキストエリア枠終了 -->
           <button id="saveRulesBtn" class="btn btn-primary" type="button">ルールを保存</button> <!-- 保存ボタン -->
-          <div id="rulesStatus" class="status"></div> <!-- 保存結果表示 -->
+          <div id="rulesStatus" class="status"></div> <!-- 保存結果 -->
         </div> <!-- レイアウト終了 -->
       </div> <!-- ルールタブ終了 -->
     </section> <!-- appView終了 -->
@@ -376,7 +464,7 @@
   <nav id="bottomNav" class="tabs hidden"> <!-- 下部固定タブバー -->
     <button class="tab-btn active" data-tab="input" type="button">入力</button> <!-- 入力タブ -->
     <button class="tab-btn" data-tab="fixed" type="button">固定支出</button> <!-- 固定支出タブ -->
-    <button class="tab-btn" data-tab="savings" type="button">積立貯金</button> <!-- 積立貯金タブ -->
+    <button class="tab-btn" data-tab="settlement" type="button">月別清算</button> <!-- 月別清算タブ -->
     <button class="tab-btn" data-tab="nisa" type="button">NISA</button> <!-- NISAタブ -->
     <button class="tab-btn" data-tab="calendar" type="button">カレンダー</button> <!-- カレンダータブ -->
     <button class="tab-btn" data-tab="list" type="button">一覧</button> <!-- 一覧タブ -->
@@ -387,93 +475,94 @@
   <script type="module"> // ESモジュールとしてJS実行
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js"; // Firebase初期化関数
     import { // Auth SDK読み込み
-      getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut // 認証関連API
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js"; // Auth CDN URL
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut // 認証API
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js"; // Auth CDN
     import { // Firestore SDK読み込み
-      getFirestore, collection, addDoc, deleteDoc, doc, setDoc, // CRUD関連API
+      getFirestore, collection, addDoc, deleteDoc, doc, setDoc, // CRUD API
       onSnapshot, query, orderBy, serverTimestamp // 監視・クエリ・時刻API
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js"; // Firestore CDN URL
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js"; // Firestore CDN
 
     const firebaseConfig = { // Firebase接続設定
-      apiKey: "AIzaSyCBBylgGB0QwYECv6i5YCLcZH3mLjtpVVE", // Web APIキー
+      apiKey: "AIzaSyCBBylgGB0QwYECv6i5YCLcZH3mLjtpVVE", // APIキー
       authDomain: "kakeibo-b2772.firebaseapp.com", // 認証ドメイン
       projectId: "kakeibo-b2772", // プロジェクトID
-      storageBucket: "kakeibo-b2772.firebasestorage.app", // ストレージバケット
+      storageBucket: "kakeibo-b2772.firebasestorage.app", // ストレージ
       messagingSenderId: "165083905597", // 送信ID
       appId: "1:165083905597:web:6e3adca4f24ed9f3227454", // アプリID
       measurementId: "G-E9R0SK6ZFR" // 計測ID
     }; // firebaseConfig終了
 
-    const app = initializeApp(firebaseConfig); // Firebaseアプリ初期化
-    const auth = getAuth(app); // Authインスタンス生成
-    const db = getFirestore(app); // Firestoreインスタンス生成
+    const app = initializeApp(firebaseConfig); // Firebase初期化
+    const auth = getAuth(app); // Auth生成
+    const db = getFirestore(app); // Firestore生成
 
-    const ALL_TABS = ["input", "fixed", "savings", "nisa", "calendar", "list", "chart", "rules"]; // 全8タブID一覧
-    const SUMMARY_TABS = new Set(["input", "calendar", "list", "chart"]); // 月合計カードを表示するタブ
-    const todayStr = new Date().toISOString().slice(0, 10); // 今日の日付（YYYY-MM-DD）
-    document.getElementById("date").value = todayStr; // 入力日付の初期値
-    document.getElementById("monthPicker").value = todayStr.slice(0, 7); // 対象月の初期値（YYYY-MM）
+    const ALL_TABS = ["input", "fixed", "settlement", "nisa", "calendar", "list", "chart", "rules"]; // 全8タブ
+    const SUMMARY_TABS = new Set(["input", "calendar", "list", "chart"]); // 月合計カード表示タブ
+    const todayStr = new Date().toISOString().slice(0, 10); // 今日（YYYY-MM-DD）
+    const curYm = todayStr.slice(0, 7); // 今月（YYYY-MM）
+    document.getElementById("date").value = todayStr; // 入力日付初期値
+    document.getElementById("monthPicker").value = curYm; // 対象月初期値
+    document.getElementById("settlementMonthPicker").value = curYm; // 清算月初期値
 
-    let allEntries = []; // 変動支出の全明細
-    let fixedRules = []; // 固定支出ルール一覧
-    let savingsItems = []; // 積立貯金一覧
-    let nisaItems = []; // NISA記録一覧
+    let allEntries = []; // 変動支出
+    let fixedRules = []; // 固定支出ルール
+    let settlementsByMonth = {}; // ym -> 月別清算データ
+    let nisaItems = []; // NISA補助記録
     let selectedDate = todayStr; // カレンダー選択日
-    let activeTab = "input"; // 現在表示中のタブ
-    let unsubs = []; // Firestore監視解除関数群
-    let chartInstance = null; // Chart.jsインスタンス保持用
+    let activeTab = "input"; // 現在タブ
+    let unsubs = []; // 監視解除関数群
+    let chartInstance = null; // Chart.js実体
+    let draftSavings = []; // 編集中積立行
+    let draftNisa = []; // 編集中NISA行
+    let loadedSettlementYm = ""; // ドラフト同期済み年月
 
-    const yen = (n) => "¥" + Number(n || 0).toLocaleString("ja-JP"); // 日本円フォーマット関数
+    const yen = (n) => "¥" + Math.round(Number(n || 0)).toLocaleString("ja-JP"); // 円表示整形
     const escapeHtml = (s) => String(s ?? "") // HTMLエスケープ開始
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") // 記号変換
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;"); // クォート変換
+    const nowLabel = () => new Date().toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }); // チェック日時文字列
 
-    function clampDayToMonth(year, month, dayOfMonth) { // 月末に合わせて発生日を丸める
-      const lastDay = new Date(year, month, 0).getDate(); // 当月の最終日
-      const d = Math.min(Math.max(Number(dayOfMonth) || 1, 1), lastDay); // 1〜末日に収める
-      return `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`; // YYYY-MM-DD返却
+    function clampDayToMonth(year, month, dayOfMonth) { // 月末丸め
+      const lastDay = new Date(year, month, 0).getDate(); // 当月末日
+      const d = Math.min(Math.max(Number(dayOfMonth) || 1, 1), lastDay); // 1〜末日
+      return `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`; // YYYY-MM-DD
     } // clampDayToMonth終了
 
-    function isDateInPeriod(dateStr, effectiveFrom, effectiveTo) { // 適用開始日〜適用終了日の範囲内か判定
-      if (effectiveFrom && String(dateStr) < String(effectiveFrom)) return false; // 開始日前は除外
-      if (effectiveTo && String(dateStr) > String(effectiveTo)) return false; // 終了日後は除外
-      return true; // 範囲内
+    function isDateInPeriod(dateStr, effectiveFrom, effectiveTo) { // 適用期間判定
+      if (effectiveFrom && String(dateStr) < String(effectiveFrom)) return false; // 開始日前
+      if (effectiveTo && String(dateStr) > String(effectiveTo)) return false; // 終了日後
+      return true; // 期間内
     } // isDateInPeriod終了
 
-    function getEffectiveAmount(rule, dateStr) { // 指定日時点で有効な固定支出金額を取得
-      const history = Array.isArray(rule.history) ? [...rule.history] : []; // 履歴配列を複製
-      history.sort((a, b) => String(a.effectiveFrom).localeCompare(String(b.effectiveFrom))); // 適用開始日順に整列
-      let current = Number(rule.amount || 0); // 初期フォールバック金額
-      for (const h of history) { // 履歴を走査
-        if (String(h.effectiveFrom) <= dateStr) { // 指定日以前なら採用
-          current = Number(h.amount || 0); // 有効金額を更新
-        } // 条件終了
+    function getEffectiveAmount(rule, dateStr) { // 履歴ベース有効金額
+      const history = Array.isArray(rule.history) ? [...rule.history] : []; // 履歴複製
+      history.sort((a, b) => String(a.effectiveFrom).localeCompare(String(b.effectiveFrom))); // 日付順
+      let current = Number(rule.amount || 0); // 既定額
+      for (const h of history) { // 履歴走査
+        if (String(h.effectiveFrom) <= dateStr) current = Number(h.amount || 0); // 有効額更新
       } // ループ終了
-      return current; // 有効金額を返却
+      return current; // 返却
     } // getEffectiveAmount終了
 
-    function computeNextOccurrenceDate(dayOfMonth, refDateStr = todayStr) { // 次回発生日を算出
-      const [y, m] = refDateStr.split("-").map(Number); // 基準年月を取得
-      const thisMonthDate = clampDayToMonth(y, m, dayOfMonth); // 当月の発生日
-      if (thisMonthDate > refDateStr) return thisMonthDate; // まだ来ていなければ当月
+    function computeNextOccurrenceDate(dayOfMonth, refDateStr = todayStr) { // 次回発生日計算
+      const [y, m] = refDateStr.split("-").map(Number); // 年月
+      const thisMonthDate = clampDayToMonth(y, m, dayOfMonth); // 当月発生日
+      if (thisMonthDate > refDateStr) return thisMonthDate; // 未到来なら当月
       const nextMonth = m === 12 ? 1 : m + 1; // 翌月
-      const nextYear = m === 12 ? y + 1 : y; // 翌年（12月跨ぎ対応）
-      return clampDayToMonth(nextYear, nextMonth, dayOfMonth); // 翌月の発生日
+      const nextYear = m === 12 ? y + 1 : y; // 翌年
+      return clampDayToMonth(nextYear, nextMonth, dayOfMonth); // 翌月発生日
     } // computeNextOccurrenceDate終了
 
-    function buildVirtualFixedEntries(ym) { // 指定月の仮想固定支出明細を生成
-      const [y, m] = ym.split("-").map(Number); // 年・月を数値化
+    function buildVirtualFixedEntries(ym) { // 固定支出の仮想明細生成
+      const [y, m] = ym.split("-").map(Number); // 年月
       const result = []; // 出力配列
-      for (const rule of fixedRules) { // 全ルールを走査
-        if (rule.active === false) continue; // 無効ルールはスキップ
+      for (const rule of fixedRules) { // ルール走査
+        if (rule.active === false) continue; // 無効スキップ
         const dateStr = clampDayToMonth(y, m, rule.dayOfMonth); // 発生日
-        const effectiveFrom = rule.effectiveFrom || ""; // 適用開始日
-        const effectiveTo = rule.effectiveTo || ""; // 適用終了日（空なら無期限）
-        if (!isDateInPeriod(dateStr, effectiveFrom, effectiveTo)) continue; // 期間外はスキップ
-
-        const amount = getEffectiveAmount(rule, dateStr); // 適用金額
-        if (amount <= 0) continue; // 0円以下はスキップ
-        result.push({ // 仮想明細を追加
+        if (!isDateInPeriod(dateStr, rule.effectiveFrom || "", rule.effectiveTo || "")) continue; // 期間外スキップ
+        const amount = getEffectiveAmount(rule, dateStr); // 金額取得
+        if (amount <= 0) continue; // 0円以下スキップ
+        result.push({ // 仮想明細追加
           id: `fixed_${rule.id}_${dateStr}`,
           date: dateStr,
           amount,
@@ -484,312 +573,361 @@
           isFixed: true
         }); // push終了
       } // ループ終了
-      return result; // 仮想明細一覧を返却
+      return result; // 返却
     } // buildVirtualFixedEntries終了
 
-    function getMonthEntries() { // 変動＋固定を合算して降順ソート
-      const ym = document.getElementById("monthPicker").value; // 選択月
-      const variableEntries = allEntries.filter((i) => (i.date || "").startsWith(ym)); // 当月変動明細
-      const fixedEntries = buildVirtualFixedEntries(ym); // 当月固定明細
-      return [...variableEntries, ...fixedEntries].sort((a, b) => String(b.date).localeCompare(String(a.date))); // 日付降順
-    } // getMonthEntries終了
+    function getEntriesForMonth(ym) { // 指定月の明細（変動＋固定）
+      const variableEntries = allEntries.filter((i) => (i.date || "").startsWith(ym)); // 変動
+      const fixedEntries = buildVirtualFixedEntries(ym); // 固定
+      return [...variableEntries, ...fixedEntries].sort((a, b) => String(b.date).localeCompare(String(a.date))); // 降順
+    } // getEntriesForMonth終了
 
-    function renderFixedEditorRows(rules) { // 固定支出編集行を描画
-      const wrap = document.getElementById("fixedRows"); // コンテナ取得
-      wrap.innerHTML = ""; // 既存行をクリア
-      const source = rules.length ? rules : [{ id: "", dayOfMonth: 25, title: "", amount: "", effectiveFrom: todayStr.slice(0, 7) + "-01", effectiveTo: "", history: [] }]; // 初期1行保証
-      source.forEach((r) => addFixedRowElement(r)); // 各行を追加
+    function getMonthsBefore(ym) { // 指定月より前の年月一覧（昇順）
+      return Object.keys(settlementsByMonth).filter((k) => k < ym).sort(); // 昇順ソート
+    } // getMonthsBefore終了
+
+    function syncDraftFromSettlement(ym) { // Firestoreから当月ドラフトへ反映
+      const data = settlementsByMonth[ym] || {}; // 当月データ
+      document.getElementById("ratioNaruInput").value = data.ratioNaru ?? 60; // 成比率
+      document.getElementById("checkSavingsNaru").checked = Boolean(data.savingsNaruPaid); // 成積立チェック
+      document.getElementById("savingsNaruTime").textContent = data.savingsNaruPaidAt ? `確認: ${data.savingsNaruPaidAt}` : ""; // 日時
+      document.getElementById("checkSavingsShio").checked = Boolean(data.savingsShioPaid); // 汐積立チェック
+      document.getElementById("savingsShioTime").textContent = data.savingsShioPaidAt ? `確認: ${data.savingsShioPaidAt}` : ""; // 日時
+      document.getElementById("checkAdvancePaid").checked = Boolean(data.advancePaid); // 立て替えチェック
+      document.getElementById("advancePaidTime").textContent = data.advancePaidAt ? `確認: ${data.advancePaidAt}` : ""; // 日時
+
+      draftSavings = Array.isArray(data.savings) && data.savings.length
+        ? data.savings.map((s) => ({ name: s.name || "", monthly: Number(s.monthly || 0) }))
+        : [{ name: "貯金（上限270万円）", monthly: 30000 }]; // 初期1行
+
+      draftNisa = Array.isArray(data.nisa) && data.nisa.length
+        ? data.nisa.map((n) => ({ holder: n.holder || "汐", purpose: n.purpose || "", monthly: Number(n.monthly || 0) }))
+        : [{ holder: "汐", purpose: "いつき大学費", monthly: 20000 }]; // 初期1行
+      loadedSettlementYm = ym; // 同期済み年月記録
+    } // syncDraftFromSettlement終了
+
+    function computeCompoundValue(monthly, monthsCount, annualRate = 0.05) { // 年利5%複利評価額
+      const r = annualRate / 12; // 月利
+      let val = 0; // 累計評価額
+      for (let i = 0; i < monthsCount; i++) { // 月数分ループ
+        val = (val + monthly) * (1 + r); // 積立＋運用
+      } // ループ終了
+      return Math.round(val); // 四捨五入
+    } // computeCompoundValue終了
+
+    function renderSettlement() { // 月別清算画面を描画
+      const ym = document.getElementById("settlementMonthPicker").value || curYm; // 対象月
+      if (loadedSettlementYm !== ym) syncDraftFromSettlement(ym); // 月変更時に同期
+
+      const ratioNaru = Math.min(Math.max(Number(document.getElementById("ratioNaruInput").value) || 0, 0), 100); // 成比率
+      const ratioShio = 100 - ratioNaru; // 汐比率
+      document.getElementById("ratioShioText").textContent = String(ratioShio); // 汐比率表示
+
+      const prevMonths = getMonthsBefore(ym); // 前月以前
+      const prevSavingsMap = {}; // 積立内容別前月累計
+      const prevNisaMap = {}; // NISA目的別前月累計
+      const prevNisaMonthsMap = {}; // NISA目的別月数
+
+      for (const mKey of prevMonths) { // 過去月集計
+        const sData = settlementsByMonth[mKey] || {}; // 過去データ
+        for (const s of (sData.savings || [])) { // 積立累計
+          const key = (s.name || "").trim(); // 内容キー
+          if (!key) continue; // 空スキップ
+          prevSavingsMap[key] = (prevSavingsMap[key] || 0) + Number(s.monthly || 0); // 加算
+        } // ループ終了
+        for (const n of (sData.nisa || [])) { // NISA累計
+          const key = (n.purpose || "").trim(); // 目的キー
+          if (!key) continue; // 空スキップ
+          prevNisaMap[key] = (prevNisaMap[key] || 0) + Number(n.monthly || 0); // 元本加算
+          prevNisaMonthsMap[key] = (prevNisaMonthsMap[key] || 0) + 1; // 月数加算
+        } // ループ終了
+      } // ループ終了
+
+      const savingsBody = document.getElementById("savingsRowsBody"); // 積立tbody
+      savingsBody.innerHTML = ""; // クリア
+      let savingsMonthlyTotal = 0; // 当月積立合計
+      draftSavings.forEach((row, idx) => { // 積立行生成
+        const nameKey = (row.name || "").trim(); // キー
+        const monthly = Number(row.monthly || 0); // 今月分
+        savingsMonthlyTotal += monthly; // 合計加算
+        const cumulative = (prevSavingsMap[nameKey] || 0) + monthly; // 前月累計＋今月
+        const tr = document.createElement("tr"); // tr生成
+        tr.innerHTML = `
+          <td><input type="text" class="sv-name" value="${escapeHtml(row.name)}" placeholder="貯金（上限270万円）" /></td>
+          <td><input type="number" min="0" step="1" class="sv-monthly" value="${monthly}" /></td>
+          <td class="num">${yen(cumulative)}</td>
+          <td><button type="button" class="btn btn-danger sv-del">削除</button></td>
+        `; // tr終了
+        tr.querySelector(".sv-name").addEventListener("input", (e) => { draftSavings[idx].name = e.target.value; renderSettlement(); }); // 名称更新
+        tr.querySelector(".sv-monthly").addEventListener("input", (e) => { draftSavings[idx].monthly = Number(e.target.value || 0); renderSettlement(); }); // 金額更新
+        tr.querySelector(".sv-del").addEventListener("click", () => { draftSavings.splice(idx, 1); if (!draftSavings.length) draftSavings.push({ name: "", monthly: 0 }); renderSettlement(); }); // 行削除
+        savingsBody.appendChild(tr); // 追加
+      }); // forEach終了
+
+      const naruSavings = Math.round(savingsMonthlyTotal * (ratioNaru / 100)); // 成積立入金額
+      const shioSavings = savingsMonthlyTotal - naruSavings; // 汐積立入金額
+      document.getElementById("savingsTotalText").textContent = `積立合計 ${yen(savingsMonthlyTotal)}。`; // 合計表示
+      document.getElementById("savingsNaruText").textContent = `成は共通口座へ ${yen(naruSavings)} を入金すること。`; // 成案内
+      document.getElementById("savingsShioText").textContent = `汐は共通口座へ ${yen(shioSavings)} を入金すること。`; // 汐案内
+
+      const monthEntries = getEntriesForMonth(ym); // 当月支出
+      const expenseTotal = monthEntries.reduce((s, i) => s + Number(i.amount || 0), 0); // 支出合計
+      const commonExpense = monthEntries.filter((i) => i.paidBy === "共通").reduce((s, i) => s + Number(i.amount || 0), 0); // 共通支出
+      const paidNaru = monthEntries.filter((i) => i.paidBy === "成").reduce((s, i) => s + Number(i.amount || 0), 0) + Math.round(commonExpense * (ratioNaru / 100)); // 成立て替え
+      const paidShio = monthEntries.filter((i) => i.paidBy === "汐").reduce((s, i) => s + Number(i.amount || 0), 0) + (commonExpense - Math.round(commonExpense * (ratioNaru / 100))); // 汐立て替え
+
+      const ratioExpenseNaru = Math.round(expenseTotal * (ratioNaru / 100)); // 成比率分
+      const ratioExpenseShio = expenseTotal - ratioExpenseNaru; // 汐比率分
+      const diffNaru = paidNaru - ratioExpenseNaru; // 成過不足
+      const diffShio = paidShio - ratioExpenseShio; // 汐過不足
+
+      document.getElementById("expenseTotalText").textContent = `今月の支出合計 ${yen(expenseTotal)}。比率を反映すると`; // 支出合計表示
+      document.getElementById("advRatioNaru").textContent = yen(ratioExpenseNaru); // 成比率
+      document.getElementById("advRatioShio").textContent = yen(ratioExpenseShio); // 汐比率
+      document.getElementById("advPaidNaru").textContent = yen(paidNaru); // 成立て替え
+      document.getElementById("advPaidShio").textContent = yen(paidShio); // 汐立て替え
+      document.getElementById("advDiffNaru").textContent = yen(diffNaru); // 成過不足
+      document.getElementById("advDiffShio").textContent = yen(diffShio); // 汐過不足
+
+      const advTextEl = document.getElementById("advanceSettlementText"); // 精算文言
+      if (diffNaru > 0) { // 汐→成
+        advTextEl.textContent = `汐は成口座に ${yen(diffNaru)} を入金すること。`;
+      } else if (diffShio > 0) { // 成→汐
+        advTextEl.textContent = `成は汐口座に ${yen(diffShio)} を入金すること。`;
+      } else { // 過不足なし
+        advTextEl.textContent = "立て替えの過不足はありません。";
+      } // 分岐終了
+
+      const nisaBody = document.getElementById("nisaRowsBody"); // NISA tbody
+      nisaBody.innerHTML = ""; // クリア
+      draftNisa.forEach((row, idx) => { // NISA行生成
+        const key = (row.purpose || "").trim(); // 目的キー
+        const monthly = Number(row.monthly || 0); // 月額
+        const principal = (prevNisaMap[key] || 0) + monthly; // 投資元本
+        const monthsCount = (prevNisaMonthsMap[key] || 0) + 1; // 運用月数
+        const evalValue = computeCompoundValue(monthly, monthsCount, 0.05); // 年利5%評価額
+        const tr = document.createElement("tr"); // tr生成
+        tr.innerHTML = `
+          <td>
+            <select class="ni-holder">
+              <option value="成" ${row.holder === "成" ? "selected" : ""}>成</option>
+              <option value="汐" ${row.holder === "汐" ? "selected" : ""}>汐</option>
+            </select>
+          </td>
+          <td><input type="text" class="ni-purpose" value="${escapeHtml(row.purpose)}" placeholder="いつき大学費" /></td>
+          <td><input type="number" min="0" step="1" class="ni-monthly" value="${monthly}" /></td>
+          <td class="num">${yen(principal)}</td>
+          <td class="num">${yen(evalValue)}</td>
+          <td><button type="button" class="btn btn-danger ni-del">削除</button></td>
+        `; // tr終了
+        tr.querySelector(".ni-holder").addEventListener("change", (e) => { draftNisa[idx].holder = e.target.value; }); // 担当更新
+        tr.querySelector(".ni-purpose").addEventListener("input", (e) => { draftNisa[idx].purpose = e.target.value; renderSettlement(); }); // 目的更新
+        tr.querySelector(".ni-monthly").addEventListener("input", (e) => { draftNisa[idx].monthly = Number(e.target.value || 0); renderSettlement(); }); // 月額更新
+        tr.querySelector(".ni-del").addEventListener("click", () => { draftNisa.splice(idx, 1); if (!draftNisa.length) draftNisa.push({ holder: "成", purpose: "", monthly: 0 }); renderSettlement(); }); // 行削除
+        nisaBody.appendChild(tr); // 追加
+      }); // forEach終了
+    } // renderSettlement終了
+
+    function bindCheckTimestamp(checkboxId, labelId) { // チェック時に日時を表示
+      document.getElementById(checkboxId).addEventListener("change", (e) => { // 変更時
+        document.getElementById(labelId).textContent = e.target.checked ? `確認: ${nowLabel()}` : ""; // 日時設定
+      }); // イベント終了
+    } // bindCheckTimestamp終了
+    bindCheckTimestamp("checkSavingsNaru", "savingsNaruTime"); // 成積立
+    bindCheckTimestamp("checkSavingsShio", "savingsShioTime"); // 汐積立
+    bindCheckTimestamp("checkAdvancePaid", "advancePaidTime"); // 立て替え
+
+    document.getElementById("ratioNaruInput").addEventListener("input", renderSettlement); // 比率変更で再計算
+    document.getElementById("settlementMonthPicker").addEventListener("change", () => { loadedSettlementYm = ""; renderSettlement(); }); // 月変更
+    document.getElementById("addSavingsRowBtn").addEventListener("click", () => { draftSavings.push({ name: "", monthly: 0 }); renderSettlement(); }); // 積立行追加
+    document.getElementById("addNisaRowBtn").addEventListener("click", () => { draftNisa.push({ holder: "成", purpose: "", monthly: 0 }); renderSettlement(); }); // NISA行追加
+
+    document.getElementById("saveSettlementBtn").addEventListener("click", async () => { // 清算保存
+      const errEl = document.getElementById("settlementError"); // エラー欄
+      const stEl = document.getElementById("settlementStatus"); // ステータス欄
+      errEl.textContent = ""; // クリア
+      stEl.textContent = ""; // クリア
+      const user = auth.currentUser; // ユーザー確認
+      if (!user) return; // 未ログイン中断
+      const ym = document.getElementById("settlementMonthPicker").value || curYm; // 対象月
+      const ratioNaru = Math.min(Math.max(Number(document.getElementById("ratioNaruInput").value) || 0, 0), 100); // 成比率
+      const sNaruPaid = document.getElementById("checkSavingsNaru").checked; // 成積立済
+      const sShioPaid = document.getElementById("checkSavingsShio").checked; // 汐積立済
+      const advPaid = document.getElementById("checkAdvancePaid").checked; // 立て替え済
+      const prev = settlementsByMonth[ym] || {}; // 既存データ
+
+      try { // 保存試行
+        await setDoc(doc(db, "monthlySettlements", ym), { // Firestore保存
+          ym,
+          ratioNaru,
+          savings: draftSavings.map((s) => ({ name: (s.name || "").trim(), monthly: Number(s.monthly || 0) })),
+          nisa: draftNisa.map((n) => ({ holder: n.holder || "成", purpose: (n.purpose || "").trim(), monthly: Number(n.monthly || 0) })),
+          savingsNaruPaid: sNaruPaid,
+          savingsNaruPaidAt: sNaruPaid ? (document.getElementById("savingsNaruTime").textContent.replace(/^確認:\s*/, "") || prev.savingsNaruPaidAt || nowLabel()) : "",
+          savingsShioPaid: sShioPaid,
+          savingsShioPaidAt: sShioPaid ? (document.getElementById("savingsShioTime").textContent.replace(/^確認:\s*/, "") || prev.savingsShioPaidAt || nowLabel()) : "",
+          advancePaid: advPaid,
+          advancePaidAt: advPaid ? (document.getElementById("advancePaidTime").textContent.replace(/^確認:\s*/, "") || prev.advancePaidAt || nowLabel()) : "",
+          updatedByUid: user.uid,
+          updatedAt: serverTimestamp()
+        }, { merge: true }); // setDoc終了
+        stEl.textContent = `${ym} の清算を保存しました`; // 完了表示
+      } catch (e) { // 失敗時
+        errEl.textContent = "月別清算の保存に失敗しました: " + e.message;
+      } // try-catch終了
+    }); // saveSettlementBtn終了
+
+    function renderFixedEditorRows(rules) { // 固定支出行描画
+      const wrap = document.getElementById("fixedRows"); // コンテナ
+      wrap.innerHTML = ""; // クリア
+      const source = rules.length ? rules : [{ id: "", dayOfMonth: 25, title: "", amount: "", effectiveFrom: curYm + "-01", effectiveTo: "", history: [] }]; // 初期1行
+      source.forEach((r) => addFixedRowElement(r)); // 追加
     } // renderFixedEditorRows終了
 
-    function addFixedRowElement(rule = {}) { // 固定支出の1行DOMを追加
-      const wrap = document.getElementById("fixedRows"); // コンテナ取得
-      const row = document.createElement("div"); // 行要素生成
-      row.className = "fixed-row"; // クラス付与
-      row.dataset.id = rule.id || ""; // Firestore ID保持
-      row.dataset.originalAmount = rule.amount != null ? String(rule.amount) : ""; // 変更検知用元金額
-      row.dataset.historyJson = JSON.stringify(Array.isArray(rule.history) ? rule.history : []); // 履歴JSON保持
+    function addFixedRowElement(rule = {}) { // 固定支出1行追加
+      const wrap = document.getElementById("fixedRows"); // コンテナ
+      const row = document.createElement("div"); // 行生成
+      row.className = "fixed-row"; // クラス
+      row.dataset.id = rule.id || ""; // ID
+      row.dataset.originalAmount = rule.amount != null ? String(rule.amount) : ""; // 元金額
+      row.dataset.historyJson = JSON.stringify(Array.isArray(rule.history) ? rule.history : []); // 履歴JSON
 
-      const dayVal = rule.dayOfMonth || 25; // 発生日初期値
-      const titleVal = rule.title || ""; // 内容初期値
-      const amountVal = rule.amount ?? ""; // 金額初期値
-      const fromVal = rule.effectiveFrom || `${todayStr.slice(0, 7)}-01`; // 適用開始日初期値
-      const toVal = rule.effectiveTo || ""; // 適用終了日初期値
-      const history = Array.isArray(rule.history) ? rule.history : []; // 履歴配列
+      const dayVal = rule.dayOfMonth || 25; // 発生日
+      const titleVal = rule.title || ""; // 内容
+      const amountVal = rule.amount ?? ""; // 金額
+      const fromVal = rule.effectiveFrom || `${curYm}-01`; // 開始日
+      const toVal = rule.effectiveTo || ""; // 終了日
+      const history = Array.isArray(rule.history) ? rule.history : []; // 履歴
       const latestHist = history.length ? history[history.length - 1] : null; // 最新履歴
 
       row.innerHTML = `
-        <input type="number" min="1" max="31" class="fx-day" value="${escapeHtml(dayVal)}" placeholder="日" aria-label="毎月何日" />
-        <input type="text" class="fx-title" value="${escapeHtml(titleVal)}" placeholder="内容（例：家賃・保育料）" aria-label="内容" />
-        <input type="number" min="0" step="1" class="fx-amount" value="${escapeHtml(amountVal)}" placeholder="金額" aria-label="金額" />
+        <input type="number" min="1" max="31" class="fx-day" value="${escapeHtml(dayVal)}" placeholder="日" />
+        <input type="text" class="fx-title" value="${escapeHtml(titleVal)}" placeholder="内容（例：家賃・保育料）" />
+        <input type="number" min="0" step="1" class="fx-amount" value="${escapeHtml(amountVal)}" placeholder="金額" />
         <button type="button" class="btn btn-danger fx-del">削除</button>
         <div class="fixed-period">
-          <div>
-            <label>適用開始日</label>
-            <input type="date" class="fx-from" value="${escapeHtml(fromVal)}" />
-          </div>
-          <div>
-            <label>適用終了日（空＝無期限）</label>
-            <input type="date" class="fx-to" value="${escapeHtml(toVal)}" />
-          </div>
+          <div><label>適用開始日</label><input type="date" class="fx-from" value="${escapeHtml(fromVal)}" /></div>
+          <div><label>適用終了日（空＝無期限）</label><input type="date" class="fx-to" value="${escapeHtml(toVal)}" /></div>
         </div>
-        <div class="fixed-row-meta">
-          ${latestHist ? `現行反映開始: ${escapeHtml(latestHist.effectiveFrom)}（変更時は次回発生日以降に適用）` : "新規登録（保存後に期間内へ自動反映）"}
-        </div>
+        <div class="fixed-row-meta">${latestHist ? `現行反映開始: ${escapeHtml(latestHist.effectiveFrom)}` : "新規登録"}</div>
       `; // row.innerHTML終了
-
-      row.querySelector(".fx-del").addEventListener("click", async () => { // 削除ボタン処理
-        const errEl = document.getElementById("fixedError"); // エラー欄取得
-        errEl.textContent = ""; // クリア
-        const id = row.dataset.id; // ドキュメントID
-        try { // 削除試行
-          if (id) await deleteDoc(doc(db, "fixedExpenses", id)); // Firestoreから削除
-          row.remove(); // DOMから削除
-          if (!wrap.children.length) addFixedRowElement(); // 0行になったら初期1行を復元
-        } catch (e) { // 失敗時
-          errEl.textContent = "削除に失敗しました: " + e.message; // エラー表示
-        } // try-catch終了
-      }); // 削除イベント終了
-      wrap.appendChild(row); // コンテナへ追加
+      row.querySelector(".fx-del").addEventListener("click", async () => { // 削除処理
+        const id = row.dataset.id; // ID
+        if (id) await deleteDoc(doc(db, "fixedExpenses", id)); // 削除
+        row.remove(); // DOM削除
+        if (!wrap.children.length) addFixedRowElement(); // 最低1行
+      }); // 削除終了
+      wrap.appendChild(row); // 追加
     } // addFixedRowElement終了
 
-    document.getElementById("addFixedRowBtn").addEventListener("click", () => addFixedRowElement()); // ＋ボタンで行追加
+    document.getElementById("addFixedRowBtn").addEventListener("click", () => addFixedRowElement()); // ＋ボタン
 
-    document.getElementById("saveFixedBtn").addEventListener("click", async () => { // 固定支出保存処理
-      const errEl = document.getElementById("fixedError"); // エラー欄取得
+    document.getElementById("saveFixedBtn").addEventListener("click", async () => { // 固定支出保存
+      const errEl = document.getElementById("fixedError"); // エラー欄
       errEl.textContent = ""; // クリア
-      const user = auth.currentUser; // ログインユーザー取得
-      if (!user) return; // 未ログイン時は中断
-
-      const rows = [...document.querySelectorAll("#fixedRows .fixed-row")]; // 全行取得
-      let savedCount = 0; // 保存件数
-      let skippedCount = 0; // 未入力スキップ件数
-
-      try { // 保存試行
-        for (const row of rows) { // 各行を処理
-          const dayOfMonth = Math.min(Math.max(Number(row.querySelector(".fx-day").value) || 1, 1), 31); // 発生日正規化
+      const user = auth.currentUser; // ユーザー
+      if (!user) return; // 中断
+      const rows = [...document.querySelectorAll("#fixedRows .fixed-row")]; // 全行
+      try { // 試行
+        for (const row of rows) { // 行走査
+          const dayOfMonth = Math.min(Math.max(Number(row.querySelector(".fx-day").value) || 1, 1), 31); // 日
           const title = row.querySelector(".fx-title").value.trim(); // 内容
           const amount = Number(row.querySelector(".fx-amount").value); // 金額
-          const effectiveFrom = row.querySelector(".fx-from").value || `${todayStr.slice(0, 7)}-01`; // 適用開始日
-          const effectiveTo = row.querySelector(".fx-to").value || ""; // 適用終了日
-
-          if (effectiveTo && effectiveFrom && effectiveTo < effectiveFrom) { // 期間逆転チェック
+          const effectiveFrom = row.querySelector(".fx-from").value || `${curYm}-01`; // 開始日
+          const effectiveTo = row.querySelector(".fx-to").value || ""; // 終了日
+          if (effectiveTo && effectiveFrom && effectiveTo < effectiveFrom) { // 期間検証
             errEl.textContent = `「${title || "行"}」の適用終了日は適用開始日以降にしてください。`;
             return; // 中断
-          } // チェック終了
-
-          if (!title || !(amount > 0)) { // 未入力・0円以下チェック
-            if (title || row.querySelector(".fx-amount").value) skippedCount++; // 部分入力をカウント
-            continue; // スキップ
-          } // チェック終了
-
+          } // 検証終了
+          if (!title || !(amount > 0)) continue; // 無効行スキップ
           const existingId = row.dataset.id; // 既存ID
           const prevAmount = Number(row.dataset.originalAmount || 0); // 元金額
-          let history = []; // 履歴配列
-          try { history = JSON.parse(row.dataset.historyJson || "[]"); } catch (_) { history = []; } // JSON復元
-
-          if (!existingId) { // 新規ルール
-            await addDoc(collection(db, "fixedExpenses"), { // 新規追加
-              dayOfMonth,
-              title,
-              amount,
-              effectiveFrom,
-              effectiveTo,
-              category: "固定費",
-              paidBy: "共通",
-              active: true,
-              history: [{ amount, effectiveFrom }],
-              createdByUid: user.uid,
-              updatedAt: serverTimestamp()
+          let history = []; // 履歴
+          try { history = JSON.parse(row.dataset.historyJson || "[]"); } catch (_) { history = []; } // 復元
+          if (!existingId) { // 新規
+            await addDoc(collection(db, "fixedExpenses"), {
+              dayOfMonth, title, amount, effectiveFrom, effectiveTo,
+              category: "固定費", paidBy: "共通", active: true,
+              history: [{ amount, effectiveFrom }], createdByUid: user.uid, updatedAt: serverTimestamp()
             }); // addDoc終了
-            savedCount++; // 件数加算
-          } else { // 既存ルール更新
-            if (prevAmount !== amount) { // 金額変更時のみ履歴追記
-              const nextDate = computeNextOccurrenceDate(dayOfMonth, todayStr); // 次回発生日
-              history.push({ amount, effectiveFrom: nextDate }); // 新バージョン追加
-            } // 金額比較終了
-            await setDoc(doc(db, "fixedExpenses", existingId), { // マージ更新
-              dayOfMonth,
-              title,
-              amount,
-              effectiveFrom,
-              effectiveTo,
-              category: "固定費",
-              paidBy: "共通",
-              active: true,
-              history,
-              updatedAt: serverTimestamp()
+          } else { // 更新
+            if (prevAmount !== amount) history.push({ amount, effectiveFrom: computeNextOccurrenceDate(dayOfMonth, todayStr) }); // 履歴追記
+            await setDoc(doc(db, "fixedExpenses", existingId), {
+              dayOfMonth, title, amount, effectiveFrom, effectiveTo,
+              category: "固定費", paidBy: "共通", active: true, history, updatedAt: serverTimestamp()
             }, { merge: true }); // setDoc終了
-            savedCount++; // 件数加算
           } // 分岐終了
         } // ループ終了
-        if (savedCount === 0 && skippedCount > 0) { // 入力不足警告
-          errEl.textContent = "内容と1円以上の金額を入力してから保存してください。";
-        } else { // 正常時
-          errEl.textContent = "";
-        } // 表示終了
         renderAll(); // 再描画
-      } catch (e) { // ルール違反や通信エラー
+      } catch (e) { // 失敗
         errEl.textContent = "固定支出の保存に失敗しました: " + e.message;
       } // try-catch終了
     }); // saveFixedBtn終了
 
-    document.getElementById("savingsForm").addEventListener("submit", async (e) => { // 積立貯金追加
-      e.preventDefault(); // リロード防止
-      const user = auth.currentUser; // ユーザー確認
-      if (!user) return; // 未ログイン時は中断
-      await addDoc(collection(db, "savingsPlans"), { // Firestoreへ追加
-        name: document.getElementById("savingsName").value.trim(),
-        monthly: Number(document.getElementById("savingsMonthly").value),
-        balance: Number(document.getElementById("savingsBalance").value),
-        createdByUid: user.uid,
-        updatedAt: serverTimestamp()
-      }); // addDoc終了
-      e.target.reset(); // フォーム初期化
-    }); // savingsForm終了
-
-    function renderSavings() { // 積立貯金一覧描画
-      const el = document.getElementById("savingsList"); // 表示先
-      if (!savingsItems.length) { // 0件時
-        el.innerHTML = '<div class="status">積立貯金の登録はありません。</div>';
-        return; // 終了
-      } // 条件終了
-      el.innerHTML = savingsItems.map((s) => `
-        <div class="entry-item">
-          <div>
-            <strong>${escapeHtml(s.name)}</strong>
-            <div class="entry-meta">毎月 ${yen(s.monthly)}</div>
-          </div>
-          <div class="row-actions">
-            <span class="entry-amount">残高 ${yen(s.balance)}</span>
-            <button class="btn btn-danger" data-del-savings="${escapeHtml(s.id)}" type="button">削除</button>
-          </div>
-        </div>
-      `).join(""); // HTML生成終了
-      el.querySelectorAll("[data-del-savings]").forEach((btn) => { // 削除ボタン登録
-        btn.addEventListener("click", () => deleteDoc(doc(db, "savingsPlans", btn.dataset.delSavings)));
-      }); // 登録終了
-    } // renderSavings終了
-
-    document.getElementById("nisaForm").addEventListener("submit", async (e) => { // NISA記録追加
-      e.preventDefault(); // リロード防止
-      const user = auth.currentUser; // ユーザー確認
-      if (!user) return; // 未ログイン時は中断
-      await addDoc(collection(db, "nisaRecords"), { // Firestoreへ追加
-        holder: document.getElementById("nisaHolder").value,
-        monthly: Number(document.getElementById("nisaMonthly").value),
-        total: Number(document.getElementById("nisaTotal").value),
-        createdByUid: user.uid,
-        updatedAt: serverTimestamp()
-      }); // addDoc終了
-      e.target.reset(); // フォーム初期化
-    }); // nisaForm終了
-
-    function renderNisa() { // NISA一覧描画
-      const el = document.getElementById("nisaList"); // 表示先
-      if (!nisaItems.length) { // 0件時
-        el.innerHTML = '<div class="status">NISA記録はありません。</div>';
-        return; // 終了
-      } // 条件終了
-      el.innerHTML = nisaItems.map((n) => `
-        <div class="entry-item">
-          <div>
-            <strong>${escapeHtml(n.holder)} 名義</strong>
-            <div class="entry-meta">毎月 ${yen(n.monthly)}</div>
-          </div>
-          <div class="row-actions">
-            <span class="entry-amount">評価額 ${yen(n.total)}</span>
-            <button class="btn btn-danger" data-del-nisa="${escapeHtml(n.id)}" type="button">削除</button>
-          </div>
-        </div>
-      `).join(""); // HTML生成終了
-      el.querySelectorAll("[data-del-nisa]").forEach((btn) => { // 削除ボタン登録
-        btn.addEventListener("click", () => deleteDoc(doc(db, "nisaRecords", btn.dataset.delNisa)));
-      }); // 登録終了
-    } // renderNisa終了
-
     document.getElementById("saveRulesBtn").addEventListener("click", async () => { // ルール保存
-      const user = auth.currentUser; // ユーザー確認
-      if (!user) return; // 未ログイン時は中断
-      await setDoc(doc(db, "settings", "rules"), { // settings/rules に保存
-        text: document.getElementById("rulesText").value,
-        updatedByUid: user.uid,
-        updatedAt: serverTimestamp()
-      }, { merge: true }); // setDoc終了
-      document.getElementById("rulesStatus").textContent = "保存しました"; // 完了表示
+      const user = auth.currentUser; // ユーザー
+      if (!user) return; // 中断
+      await setDoc(doc(db, "settings", "rules"), { text: document.getElementById("rulesText").value, updatedByUid: user.uid, updatedAt: serverTimestamp() }, { merge: true }); // 保存
+      document.getElementById("rulesStatus").textContent = "保存しました"; // 表示
     }); // saveRulesBtn終了
 
-    document.getElementById("loginForm").addEventListener("submit", async (e) => { // ログイン送信
+    document.getElementById("loginForm").addEventListener("submit", async (e) => { // ログイン
       e.preventDefault(); // リロード防止
-      document.getElementById("loginError").textContent = ""; // エラークリア
-      try { // ログイン試行
-        await signInWithEmailAndPassword(
-          auth,
-          document.getElementById("loginEmail").value.trim(),
-          document.getElementById("loginPassword").value
-        ); // signIn終了
-      } catch (err) { // 失敗時
+      document.getElementById("loginError").textContent = ""; // クリア
+      try { // 試行
+        await signInWithEmailAndPassword(auth, document.getElementById("loginEmail").value.trim(), document.getElementById("loginPassword").value); // 認証
+      } catch (err) { // 失敗
         document.getElementById("loginError").textContent = "ログイン失敗: " + err.message;
       } // try-catch終了
     }); // loginForm終了
 
-    document.getElementById("logoutBtn").addEventListener("click", async () => { // ログアウト処理
+    document.getElementById("logoutBtn").addEventListener("click", async () => { // ログアウト
       unsubs.forEach((fn) => fn()); // 監視解除
-      unsubs = []; // 配列初期化
+      unsubs = []; // 初期化
       await signOut(auth); // サインアウト
     }); // logoutBtn終了
 
-    onAuthStateChanged(auth, (user) => { // 認証状態監視
-      unsubs.forEach((fn) => fn()); // 既存監視を解除
-      unsubs = []; // 配列初期化
-      if (!user) { // 未ログイン時
-        document.getElementById("loginView").classList.remove("hidden"); // ログイン表示
-        document.getElementById("appView").classList.add("hidden"); // アプリ非表示
-        document.getElementById("bottomNav").classList.add("hidden"); // タブ非表示
-        document.getElementById("userBar").classList.add("hidden"); // バー非表示
+    onAuthStateChanged(auth, (user) => { // 認証監視
+      unsubs.forEach((fn) => fn()); // 解除
+      unsubs = []; // 初期化
+      if (!user) { // 未ログイン
+        document.getElementById("loginView").classList.remove("hidden"); // 表示
+        document.getElementById("appView").classList.add("hidden"); // 非表示
+        document.getElementById("bottomNav").classList.add("hidden"); // 非表示
+        document.getElementById("userBar").classList.add("hidden"); // 非表示
         return; // 終了
       } // 条件終了
-      document.getElementById("loginView").classList.add("hidden"); // ログイン非表示
-      document.getElementById("appView").classList.remove("hidden"); // アプリ表示
-      document.getElementById("bottomNav").classList.remove("hidden"); // タブ表示
-      document.getElementById("userBar").classList.remove("hidden"); // バー表示
-      document.getElementById("userEmail").textContent = user.email || ""; // メール表示
+      document.getElementById("loginView").classList.add("hidden"); // 非表示
+      document.getElementById("appView").classList.remove("hidden"); // 表示
+      document.getElementById("bottomNav").classList.remove("hidden"); // 表示
+      document.getElementById("userBar").classList.remove("hidden"); // 表示
+      document.getElementById("userEmail").textContent = user.email || ""; // メール
 
       unsubs.push(onSnapshot(query(collection(db, "entries"), orderBy("date", "desc")), (snap) => { // entries監視
         allEntries = snap.docs.map((d) => ({ id: d.id, ...d.data() })); // 配列化
-        document.getElementById("syncStatus").textContent = snap.metadata.hasPendingWrites ? "送信待ち..." : "同期済み"; // 状態更新
+        document.getElementById("syncStatus").textContent = snap.metadata.hasPendingWrites ? "送信待ち..." : "同期済み"; // 状態
         renderAll(); // 再描画
-      })); // entries監視終了
+      })); // 終了
 
       unsubs.push(onSnapshot(collection(db, "fixedExpenses"), (snap) => { // fixedExpenses監視
         fixedRules = snap.docs.map((d) => ({ id: d.id, ...d.data() })); // 配列化
-        renderFixedEditorRows(fixedRules); // 編集行更新
+        renderFixedEditorRows(fixedRules); // 行更新
         renderAll(); // 再描画
-      }, (err) => { // 監視エラー
-        document.getElementById("fixedError").textContent = "固定支出の読み込みに失敗しました: " + err.message;
-      })); // fixedExpenses監視終了
+      })); // 終了
 
-      unsubs.push(onSnapshot(collection(db, "savingsPlans"), (snap) => { // savingsPlans監視
-        savingsItems = snap.docs.map((d) => ({ id: d.id, ...d.data() })); // 配列化
-        renderSavings(); // 再描画
-      })); // savingsPlans監視終了
-
-      unsubs.push(onSnapshot(collection(db, "nisaRecords"), (snap) => { // nisaRecords監視
-        nisaItems = snap.docs.map((d) => ({ id: d.id, ...d.data() })); // 配列化
-        renderNisa(); // 再描画
-      })); // nisaRecords監視終了
-
-      unsubs.push(onSnapshot(doc(db, "settings", "rules"), (snap) => { // rules監視
-        if (snap.exists() && document.activeElement !== document.getElementById("rulesText")) { // 編集中以外で反映
-          document.getElementById("rulesText").value = snap.data().text || "";
-        } // 条件終了
-      })); // rules監視終了
+      unsubs.push(onSnapshot(collection(db, "monthlySettlements"), (snap) => { // monthlySettlements監視
+        settlementsByMonth = {}; // リセット
+        snap.docs.forEach((d) => { settlementsByMonth[d.id] = d.data(); }); // マップ化
+        loadedSettlementYm = ""; // 再同期
+        if (activeTab === "settlement") renderSettlement(); // 表示中なら更新
+      })); // 終了
     }); // onAuthStateChanged終了
 
-    document.getElementById("entryForm").addEventListener("submit", async (e) => { // 支出保存
-      e.preventDefault(); // リロード防止
-      const user = auth.currentUser; // ユーザー確認
-      if (!user) return; // 未ログイン時は中断
-      await addDoc(collection(db, "entries"), { // entriesへ追加
+    document.getElementById("entryForm").addEventListener("submit", async (e) => { // 支出追加
+      e.preventDefault(); // 防止
+      const user = auth.currentUser; // ユーザー
+      if (!user) return; // 中断
+      await addDoc(collection(db, "entries"), {
         date: document.getElementById("date").value,
         amount: Number(document.getElementById("amount").value),
         category: document.getElementById("category").value,
@@ -799,53 +937,52 @@
         createdByUid: user.uid,
         createdAt: serverTimestamp()
       }); // addDoc終了
-      document.getElementById("amount").value = ""; // 金額クリア
-      document.getElementById("place").value = ""; // 店名クリア
-      document.getElementById("memo").value = ""; // メモクリア
+      document.getElementById("amount").value = ""; // クリア
+      document.getElementById("place").value = ""; // クリア
+      document.getElementById("memo").value = ""; // クリア
     }); // entryForm終了
 
-    document.getElementById("monthPicker").addEventListener("change", renderAll); // 月変更で再描画
+    document.getElementById("monthPicker").addEventListener("change", renderAll); // 月変更
 
-    function syncSummaryVisibility() { // タブに応じて月合計カードを切替
-      const show = SUMMARY_TABS.has(activeTab); // 表示判定
-      document.getElementById("monthSummaryCard").classList.toggle("hidden", !show); // 表示・非表示
+    function syncSummaryVisibility() { // 月合計カード表示切替
+      document.getElementById("monthSummaryCard").classList.toggle("hidden", !SUMMARY_TABS.has(activeTab)); // 切替
     } // syncSummaryVisibility終了
 
-    document.querySelectorAll(".tab-btn").forEach((btn) => { // タブ切替イベント登録
-      btn.addEventListener("click", () => { // クリック時
-        activeTab = btn.dataset.tab; // アクティブタブ更新
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn)); // ボタン強調
-        ALL_TABS.forEach((name) => { // 各タブカード切替
+    document.querySelectorAll(".tab-btn").forEach((btn) => { // タブ切替
+      btn.addEventListener("click", () => { // クリック
+        activeTab = btn.dataset.tab; // 更新
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn)); // 強調
+        ALL_TABS.forEach((name) => { // 表示切替
           document.getElementById("tab-" + name).classList.toggle("hidden", name !== activeTab);
         }); // ループ終了
-        syncSummaryVisibility(); // 合計カード表示更新
-        if (activeTab === "chart") renderChart(); // グラフタブなら描画
+        syncSummaryVisibility(); // カード表示
+        if (activeTab === "settlement") renderSettlement(); // 清算描画
+        if (activeTab === "chart") renderChart(); // グラフ描画
       }); // click終了
     }); // 登録終了
 
-    function renderAll() { // 集計・一覧・カレンダー・グラフを更新
-      syncSummaryVisibility(); // 合計カード表示同期
-      const monthEntries = getMonthEntries(); // 当月明細
+    function renderAll() { // 全体描画
+      syncSummaryVisibility(); // 表示同期
+      const ym = document.getElementById("monthPicker").value; // 選択月
+      const monthEntries = getEntriesForMonth(ym); // 当月明細
       const fixedSum = monthEntries.filter((i) => i.isFixed).reduce((s, i) => s + Number(i.amount || 0), 0); // 固定合計
       const varSum = monthEntries.filter((i) => !i.isFixed).reduce((s, i) => s + Number(i.amount || 0), 0); // 変動合計
-      document.getElementById("monthTotal").textContent = yen(fixedSum + varSum); // 月合計表示
-      document.getElementById("monthBreakdown").textContent = `変動: ${yen(varSum)} / 固定: ${yen(fixedSum)}`; // 内訳表示
-      renderList(monthEntries); // 一覧描画
-      renderCalendar(monthEntries); // カレンダー描画
-      if (activeTab === "chart") renderChart(); // グラフ再描画
+      document.getElementById("monthTotal").textContent = yen(fixedSum + varSum); // 合計
+      document.getElementById("monthBreakdown").textContent = `変動: ${yen(varSum)} / 固定: ${yen(fixedSum)}`; // 内訳
+      renderList(monthEntries); // 一覧
+      renderCalendar(monthEntries); // カレンダー
+      if (activeTab === "settlement") renderSettlement(); // 清算
+      if (activeTab === "chart") renderChart(); // グラフ
     } // renderAll終了
 
-    function renderList(entries) { // 明細一覧描画
-      const container = document.getElementById("entryList"); // 親要素
-      if (!entries.length) { // 0件時
-        container.innerHTML = '<div class="status">この月の明細はありません。</div>';
-        return; // 終了
-      } // 条件終了
+    function renderList(entries) { // 一覧描画
+      const container = document.getElementById("entryList"); // 親
+      if (!entries.length) { container.innerHTML = '<div class="status">この月の明細はありません。</div>'; return; } // 空
       container.innerHTML = ""; // リセット
-      entries.forEach((item) => { // 1件ずつ生成
-        const row = document.createElement("div"); // 行要素
-        row.className = "entry-item"; // クラス付与
-        const badge = item.isFixed ? '<span class="badge-fixed">固定</span>' : ""; // 固定バッジ
+      entries.forEach((item) => { // 行生成
+        const row = document.createElement("div"); // div
+        row.className = "entry-item"; // クラス
+        const badge = item.isFixed ? '<span class="badge-fixed">固定</span>' : ""; // バッジ
         row.innerHTML = `
           <div>
             <div><strong>${escapeHtml(item.place || item.category || "支出")}</strong>${badge}</div>
@@ -855,88 +992,58 @@
             <span class="entry-amount">${yen(item.amount)}</span>
             ${item.isFixed ? "" : `<button class="btn btn-danger" type="button" data-id="${escapeHtml(item.id)}">削除</button>`}
           </div>
-        `; // row.innerHTML終了
-        const delBtn = row.querySelector("button"); // 削除ボタン取得
-        if (delBtn) { // 変動明細のみ削除可能
-          delBtn.addEventListener("click", () => deleteDoc(doc(db, "entries", item.id)));
-        } // 条件終了
-        container.appendChild(row); // 一覧へ追加
+        `; // innerHTML終了
+        const delBtn = row.querySelector("button"); // 削除ボタン
+        if (delBtn) delBtn.addEventListener("click", () => deleteDoc(doc(db, "entries", item.id))); // 削除
+        container.appendChild(row); // 追加
       }); // forEach終了
     } // renderList終了
 
     function renderCalendar(entries) { // カレンダー描画
-      const [y, m] = document.getElementById("monthPicker").value.split("-").map(Number); // 年月取得
-      const grid = document.getElementById("calendarGrid"); // グリッド取得
-      grid.innerHTML = ""; // リセット
-      ["日", "月", "火", "水", "木", "金", "土"].forEach((d) => { // 曜日ヘッダー
-        const h = document.createElement("div"); // 見出し要素
-        h.className = "cal-head"; // クラス付与
-        h.textContent = d; // 曜日文字
-        grid.appendChild(h); // 追加
-      }); // forEach終了
+      const [y, m] = document.getElementById("monthPicker").value.split("-").map(Number); // 年月
+      const grid = document.getElementById("calendarGrid"); // グリッド
+      grid.innerHTML = ""; // クリア
+      ["日", "月", "火", "水", "木", "金", "土"].forEach((d) => { // 曜日
+        const h = document.createElement("div"); h.className = "cal-head"; h.textContent = d; grid.appendChild(h);
+      }); // 終了
       const firstDay = new Date(y, m - 1, 1).getDay(); // 月初曜日
       const lastDate = new Date(y, m, 0).getDate(); // 月末日
-      for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement("div")); // 空白マス
-
-      const sums = {}; // 日別集計マップ
-      entries.forEach((item) => { // 集計ループ
-        sums[item.date] = (sums[item.date] || 0) + Number(item.amount || 0); // 加算
-      }); // forEach終了
-
-      for (let day = 1; day <= lastDate; day++) { // 1日〜末日
-        const dateStr = `${y}-${String(m).padStart(2, "0")}-${String(day).padStart(2, "0")}`; // 日付文字列
-        const cell = document.createElement("button"); // 日付ボタン
+      for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement("div")); // 空白
+      const sums = {}; // 日別合計
+      entries.forEach((item) => { sums[item.date] = (sums[item.date] || 0) + Number(item.amount || 0); }); // 集計
+      for (let day = 1; day <= lastDate; day++) { // 日付マス
+        const dateStr = `${y}-${String(m).padStart(2, "0")}-${String(day).padStart(2, "0")}`; // 日付
+        const cell = document.createElement("button"); // ボタン
         cell.type = "button"; // submit防止
         cell.className = "cal-day" + (dateStr === selectedDate ? " selected" : ""); // 選択強調
-        cell.innerHTML = `<div>${day}</div>${sums[dateStr] ? `<div class="cal-sum">${yen(sums[dateStr])}</div>` : ""}`; // 日付・合計
-        cell.addEventListener("click", () => { // クリックで選択日変更
-          selectedDate = dateStr; // 更新
-          renderCalendar(entries); // 再描画
-          renderSelectedDay(entries); // 下部明細更新
-        }); // click終了
+        cell.innerHTML = `<div>${day}</div>${sums[dateStr] ? `<div class="cal-sum">${yen(sums[dateStr])}</div>` : ""}`; // 表示
+        cell.addEventListener("click", () => { selectedDate = dateStr; renderCalendar(entries); renderSelectedDay(entries); }); // 選択
         grid.appendChild(cell); // 追加
       } // for終了
-      renderSelectedDay(entries); // 選択日明細を描画
+      renderSelectedDay(entries); // 選択日明細
     } // renderCalendar終了
 
-    function renderSelectedDay(entries) { // 選択日明細描画
-      const list = document.getElementById("selectedDayList"); // 表示先
-      const dayEntries = entries.filter((item) => item.date === selectedDate); // 当日抽出
-      if (!dayEntries.length) { // 0件時
-        list.innerHTML = `<div class="status">${escapeHtml(selectedDate)} の明細はありません。</div>`;
-        return; // 終了
-      } // 条件終了
-      list.innerHTML = `<div class="status" style="margin-bottom:6px;">${escapeHtml(selectedDate)} の明細</div>` + // 見出し
-        dayEntries.map((i) => `
-          <div class="entry-item">
-            <span>${escapeHtml(i.place || i.category)}（${escapeHtml(i.paidBy || "")}）${i.isFixed ? '<span class="badge-fixed">固定</span>' : ""}</span>
-            <strong>${yen(i.amount)}</strong>
-          </div>
-        `).join(""); // 各行結合
+    function renderSelectedDay(entries) { // 選択日明細
+      const list = document.getElementById("selectedDayList"); // 領域
+      const dayEntries = entries.filter((item) => item.date === selectedDate); // 抽出
+      if (!dayEntries.length) { list.innerHTML = `<div class="status">${escapeHtml(selectedDate)} の明細はありません。</div>`; return; } // 空
+      list.innerHTML = `<div class="status" style="margin-bottom:6px;">${escapeHtml(selectedDate)} の明細</div>` +
+        dayEntries.map((i) => `<div class="entry-item"><span>${escapeHtml(i.place || i.category)}（${escapeHtml(i.paidBy || "")}）${i.isFixed ? '<span class="badge-fixed">固定</span>' : ""}</span><strong>${yen(i.amount)}</strong></div>`).join(""); // 結合
     } // renderSelectedDay終了
 
-    function renderChart() { // カテゴリ別ドーナツグラフ描画
-      const entries = getMonthEntries(); // 当月明細
-      const totals = {}; // カテゴリ集計
-      entries.forEach((item) => { // 集計ループ
-        const key = item.category || "その他"; // カテゴリ名
-        totals[key] = (totals[key] || 0) + Number(item.amount || 0); // 加算
-      }); // forEach終了
-      const labels = Object.keys(totals); // ラベル配列
-      const values = Object.values(totals); // 値配列
-      const ctx = document.getElementById("categoryChart"); // キャンバス取得
-      if (chartInstance) chartInstance.destroy(); // 既存グラフ破棄
-      chartInstance = new Chart(ctx, { // 新規グラフ生成
-        type: "doughnut", // ドーナツ型
-        data: { // データ設定
-          labels: labels.length ? labels : ["データなし"],
-          datasets: [{
-            data: values.length ? values : [1],
-            backgroundColor: ["#0f172a", "#0f766e", "#d97706", "#2563eb", "#dc2626", "#7c3aed", "#64748b"]
-          }] // datasets終了
-        }, // data終了
-        options: { responsive: true, plugins: { legend: { position: "bottom" } } } // オプション
-      }); // new Chart終了
+    function renderChart() { // グラフ描画
+      const entries = getEntriesForMonth(document.getElementById("monthPicker").value); // 当月
+      const totals = {}; // 集計
+      entries.forEach((item) => { const key = item.category || "その他"; totals[key] = (totals[key] || 0) + Number(item.amount || 0); }); // 加算
+      const labels = Object.keys(totals); // ラベル
+      const values = Object.values(totals); // 値
+      const ctx = document.getElementById("categoryChart"); // キャンバス
+      if (chartInstance) chartInstance.destroy(); // 破棄
+      chartInstance = new Chart(ctx, { // 生成
+        type: "doughnut",
+        data: { labels: labels.length ? labels : ["データなし"], datasets: [{ data: values.length ? values : [1], backgroundColor: ["#0f172a", "#0f766e", "#d97706", "#2563eb", "#dc2626", "#7c3aed", "#64748b"] }] },
+        options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+      }); // Chart終了
     } // renderChart終了
   </script> <!-- スクリプト終了 -->
 </body> <!-- 本文終了 -->
