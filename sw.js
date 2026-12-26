@@ -1,4 +1,4 @@
-const CACHE_NAME = "family-kakeibo-v6";
+const CACHE_NAME = "family-kakeibo-v7";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-128.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
