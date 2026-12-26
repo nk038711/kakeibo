@@ -357,14 +357,14 @@
           <div class="check-row"> <!-- 成の入金チェック -->
             <label class="check-left"> <!-- チェックラベル -->
               <input id="checkSavingsNaru" type="checkbox" /> <!-- チェックボックス -->
-              <span id="savingsNaruText">積立の過不足はありません。</span> <!-- 案内文 -->
+              <span id="savingsNaruText">成は共通口座へ¥0を入金すること</span> <!-- 案内文 -->
             </label> <!-- ラベル終了 -->
             <span id="savingsNaruTime" class="status"></span> <!-- チェック日時 -->
           </div> <!-- チェック行終了 -->
           <div class="check-row"> <!-- 汐の入金チェック -->
             <label class="check-left"> <!-- チェックラベル -->
               <input id="checkSavingsShio" type="checkbox" /> <!-- チェックボックス -->
-              <span id="savingsShioText">汐の積立確認チェック</span> <!-- 案内文 -->
+              <span id="savingsShioText">汐は共通口座へ¥0を入金すること</span> <!-- 案内文 -->
             </label> <!-- ラベル終了 -->
             <span id="savingsShioTime" class="status"></span> <!-- チェック日時 -->
           </div> <!-- チェック行終了 -->
@@ -727,21 +727,9 @@
 
       const naruSavings = Math.round(savingsMonthlyTotal * (ratioNaru / 100)); // 成積立比率分
       const shioSavings = savingsMonthlyTotal - naruSavings; // 汐積立比率分
-      const savingsDiffNaru = naruSavings - shioSavings; // 成基準の積立差額（成プラス/マイナス判定用）
       document.getElementById("savingsTotalText").textContent = `積立合計 ${yen(savingsMonthlyTotal)}（成: ${yen(naruSavings)} / 汐: ${yen(shioSavings)}）`; // 合計
-
-      const naruTextEl = document.getElementById("savingsNaruText"); // 成側文言
-      const shioTextEl = document.getElementById("savingsShioText"); // 汐側文言
-      if (savingsDiffNaru > 0) { // 成がプラス
-        naruTextEl.textContent = `汐は汐口座へ${yen(savingsDiffNaru)}を入金すること。`;
-        shioTextEl.textContent = "汐側の入金確認チェック";
-      } else if (savingsDiffNaru < 0) { // 成がマイナス
-        naruTextEl.textContent = `成は汐口座へ${yen(Math.abs(savingsDiffNaru))}を入金すること。`;
-        shioTextEl.textContent = "成側の入金確認チェック";
-      } else { // 同額
-        naruTextEl.textContent = "積立の過不足はありません。";
-        shioTextEl.textContent = "確認チェック";
-      } // 分岐終了
+      document.getElementById("savingsNaruText").textContent = `成は共通口座へ${yen(naruSavings)}を入金すること`; // 成案内
+      document.getElementById("savingsShioText").textContent = `汐は共通口座へ${yen(shioSavings)}を入金すること`; // 汐案内
 
       const monthEntries = getEntriesForMonth(ym); // 当月支出
       const expenseTotal = monthEntries.reduce((s, i) => s + Number(i.amount || 0), 0); // 支出合計
