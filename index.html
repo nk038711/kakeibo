@@ -329,9 +329,12 @@
         </div> <!-- 前提比率ブロック終了 -->
 
         <div class="settlement-box"> <!-- 積立ブロック -->
-          <div class="row-actions" style="justify-content:space-between;margin-bottom:8px;"> <!-- 積立見出し＋追加 -->
+          <div class="row-actions" style="justify-content:space-between;margin-bottom:8px;"> <!-- 積立見出し＋操作 -->
             <strong>積立</strong> <!-- 見出し -->
-            <button id="addSavingsRowBtn" class="btn" type="button">＋</button> <!-- 行追加 -->
+            <div class="row-actions"> <!-- ボタン群 -->
+              <button id="carrySavingsBtn" class="btn" type="button">先月の内容を引き継ぎ</button> <!-- 先月引き継ぎ -->
+              <button id="addSavingsRowBtn" class="btn" type="button">＋</button> <!-- 行追加 -->
+            </div> <!-- ボタン群終了 -->
           </div> <!-- 積立見出し終了 -->
           <div class="table-wrap"> <!-- 横スクロール枠 -->
             <table class="data-table"> <!-- 積立テーブル -->
@@ -354,14 +357,14 @@
           <div class="check-row"> <!-- 成の入金チェック -->
             <label class="check-left"> <!-- チェックラベル -->
               <input id="checkSavingsNaru" type="checkbox" /> <!-- チェックボックス -->
-              <span id="savingsNaruText">成は共通口座へ ¥0 を入金すること。</span> <!-- 案内文 -->
+              <span id="savingsNaruText">積立の過不足はありません。</span> <!-- 案内文 -->
             </label> <!-- ラベル終了 -->
             <span id="savingsNaruTime" class="status"></span> <!-- チェック日時 -->
           </div> <!-- チェック行終了 -->
           <div class="check-row"> <!-- 汐の入金チェック -->
             <label class="check-left"> <!-- チェックラベル -->
               <input id="checkSavingsShio" type="checkbox" /> <!-- チェックボックス -->
-              <span id="savingsShioText">汐は共通口座へ ¥0 を入金すること。</span> <!-- 案内文 -->
+              <span id="savingsShioText">汐の積立確認チェック</span> <!-- 案内文 -->
             </label> <!-- ラベル終了 -->
             <span id="savingsShioTime" class="status"></span> <!-- チェック日時 -->
           </div> <!-- チェック行終了 -->
@@ -406,9 +409,12 @@
         </div> <!-- 立て替え清算ブロック終了 -->
 
         <div class="settlement-box"> <!-- NISAブロック -->
-          <div class="row-actions" style="justify-content:space-between;margin-bottom:8px;"> <!-- 見出し＋追加 -->
+          <div class="row-actions" style="justify-content:space-between;margin-bottom:8px;"> <!-- 見出し＋操作 -->
             <strong>NISA</strong> <!-- 見出し -->
-            <button id="addNisaRowBtn" class="btn" type="button">＋</button> <!-- 行追加 -->
+            <div class="row-actions"> <!-- ボタン群 -->
+              <button id="carryNisaBtn" class="btn" type="button">先月の内容を引き継ぎ</button> <!-- 先月引き継ぎ -->
+              <button id="addNisaRowBtn" class="btn" type="button">＋</button> <!-- 行追加 -->
+            </div> <!-- ボタン群終了 -->
           </div> <!-- 見出し終了 -->
           <div class="table-wrap"> <!-- 表枠 -->
             <table class="data-table"> <!-- NISAテーブル -->
@@ -595,6 +601,15 @@
       return Object.keys(settlementsByMonth).filter((k) => k < ym).sort(); // 昇順ソート
     } // getMonthsBefore終了
 
+    function getLatestPrevSettlement(ym) { // 直近過去月の清算データを取得
+      const prevMonths = getMonthsBefore(ym); // 昇順リスト
+      for (let i = prevMonths.length - 1; i >= 0; i--) { // 降順に探索
+        const data = settlementsByMonth[prevMonths[i]]; // データ
+        if (data) return { ym: prevMonths[i], data }; // 返却
+      } // ループ終了
+      return null; // なし
+    } // getLatestPrevSettlement終了
+
     function syncDraftFromSettlement(ym) { // Firestoreから当月ドラフトへ反映
       const data = settlementsByMonth[ym] || {}; // 当月データ
       document.getElementById("ratioNaruInput").value = data.ratioNaru ?? 60; // 成比率
@@ -628,7 +643,7 @@
       return Boolean(tab && active && tab.contains(active) && ["INPUT", "SELECT"].includes(active.tagName)); // 判定
     } // isEditingSettlement終了
 
-    function rebuildSavingsRows() { // 積立行DOMを構築（追加・削除・月変更時のみ）
+    function rebuildSavingsRows() { // 積立行DOMを構築
       const savingsBody = document.getElementById("savingsRowsBody"); // tbody
       savingsBody.innerHTML = ""; // クリア
       draftSavings.forEach((row, idx) => { // 行生成
@@ -641,12 +656,12 @@
         `; // tr終了
         tr.querySelector(".sv-name").addEventListener("input", (e) => { draftSavings[idx].name = e.target.value; updateSettlementCalculations(); }); // フォーカス維持して再計算
         tr.querySelector(".sv-monthly").addEventListener("input", (e) => { draftSavings[idx].monthly = e.target.value === "" ? "" : Number(e.target.value || 0); updateSettlementCalculations(); }); // フォーカス維持して再計算
-        tr.querySelector(".sv-del").addEventListener("click", () => { draftSavings.splice(idx, 1); if (!draftSavings.length) draftSavings.push({ name: "", monthly: "" }); rebuildSettlementRows(); updateSettlementCalculations(); }); // 削除
+        tr.querySelector(".sv-del").addEventListener("click", () => { draftSavings.splice(idx, 1); if (!draftSavings.length) draftSavings.push({ name: "", monthly: "" }); rebuildSavingsRows(); updateSettlementCalculations(); }); // 削除
         savingsBody.appendChild(tr); // 追加
       }); // forEach終了
     } // rebuildSavingsRows終了
 
-    function rebuildNisaRows() { // NISA行DOMを構築（追加・削除・月変更時のみ）
+    function rebuildNisaRows() { // NISA行DOMを構築
       const nisaBody = document.getElementById("nisaRowsBody"); // tbody
       nisaBody.innerHTML = ""; // クリア
       draftNisa.forEach((row, idx) => { // 行生成
@@ -673,7 +688,7 @@
       }); // forEach終了
     } // rebuildNisaRows終了
 
-    function updateSettlementCalculations() { // 集計・累計・評価額のみ部分更新
+    function updateSettlementCalculations() { // 集計・累計・評価額・清算文言を更新
       const ym = document.getElementById("settlementMonthPicker").value || curYm; // 対象月
       const ratioNaru = Math.min(Math.max(Number(document.getElementById("ratioNaruInput").value) || 0, 0), 100); // 成比率
       const ratioShio = 100 - ratioNaru; // 汐比率
@@ -710,11 +725,23 @@
         if (cell) cell.textContent = yen(cumulative); // 表示
       }); // forEach終了
 
-      const naruSavings = Math.round(savingsMonthlyTotal * (ratioNaru / 100)); // 成積立
-      const shioSavings = savingsMonthlyTotal - naruSavings; // 汐積立
-      document.getElementById("savingsTotalText").textContent = `積立合計 ${yen(savingsMonthlyTotal)}。`; // 合計
-      document.getElementById("savingsNaruText").textContent = `成は共通口座へ ${yen(naruSavings)} を入金すること。`; // 成案内
-      document.getElementById("savingsShioText").textContent = `汐は共通口座へ ${yen(shioSavings)} を入金すること。`; // 汐案内
+      const naruSavings = Math.round(savingsMonthlyTotal * (ratioNaru / 100)); // 成積立比率分
+      const shioSavings = savingsMonthlyTotal - naruSavings; // 汐積立比率分
+      const savingsDiffNaru = naruSavings - shioSavings; // 成基準の積立差額（成プラス/マイナス判定用）
+      document.getElementById("savingsTotalText").textContent = `積立合計 ${yen(savingsMonthlyTotal)}（成: ${yen(naruSavings)} / 汐: ${yen(shioSavings)}）`; // 合計
+
+      const naruTextEl = document.getElementById("savingsNaruText"); // 成側文言
+      const shioTextEl = document.getElementById("savingsShioText"); // 汐側文言
+      if (savingsDiffNaru > 0) { // 成がプラス
+        naruTextEl.textContent = `汐は汐口座へ${yen(savingsDiffNaru)}を入金すること。`;
+        shioTextEl.textContent = "汐側の入金確認チェック";
+      } else if (savingsDiffNaru < 0) { // 成がマイナス
+        naruTextEl.textContent = `成は汐口座へ${yen(Math.abs(savingsDiffNaru))}を入金すること。`;
+        shioTextEl.textContent = "成側の入金確認チェック";
+      } else { // 同額
+        naruTextEl.textContent = "積立の過不足はありません。";
+        shioTextEl.textContent = "確認チェック";
+      } // 分岐終了
 
       const monthEntries = getEntriesForMonth(ym); // 当月支出
       const expenseTotal = monthEntries.reduce((s, i) => s + Number(i.amount || 0), 0); // 支出合計
@@ -770,6 +797,45 @@
       } // 条件終了
       updateSettlementCalculations(); // 数値更新
     } // renderSettlement終了
+
+    document.getElementById("carrySavingsBtn").addEventListener("click", () => { // 積立：先月引き継ぎ
+      const ym = document.getElementById("settlementMonthPicker").value || curYm; // 対象月
+      const errEl = document.getElementById("settlementError"); // エラー欄
+      const stEl = document.getElementById("settlementStatus"); // ステータス
+      const prev = getLatestPrevSettlement(ym); // 直近過去月
+      if (!prev || !Array.isArray(prev.data.savings) || !prev.data.savings.length) { // データなし
+        errEl.textContent = "引き継げる先月の積立データがありません。";
+        return; // 中断
+      } // 条件終了
+      errEl.textContent = ""; // クリア
+      draftSavings = prev.data.savings.map((s) => ({ // 全行コピー
+        name: s.name || "",
+        monthly: s.monthly === "" || s.monthly == null ? "" : Number(s.monthly)
+      })); // map終了
+      rebuildSavingsRows(); // DOM再構築
+      updateSettlementCalculations(); // 累計・合計再計算
+      stEl.textContent = `${prev.ym} の積立内容（${draftSavings.length}件）を引き継ぎました`; // 通知
+    }); // carrySavingsBtn終了
+
+    document.getElementById("carryNisaBtn").addEventListener("click", () => { // NISA：先月引き継ぎ
+      const ym = document.getElementById("settlementMonthPicker").value || curYm; // 対象月
+      const errEl = document.getElementById("settlementError"); // エラー欄
+      const stEl = document.getElementById("settlementStatus"); // ステータス
+      const prev = getLatestPrevSettlement(ym); // 直近過去月
+      if (!prev || !Array.isArray(prev.data.nisa) || !prev.data.nisa.length) { // データなし
+        errEl.textContent = "引き継げる先月のNISAデータがありません。";
+        return; // 中断
+      } // 条件終了
+      errEl.textContent = ""; // クリア
+      draftNisa = prev.data.nisa.map((n) => ({ // 全行コピー
+        holder: n.holder || "",
+        purpose: n.purpose || "",
+        monthly: n.monthly === "" || n.monthly == null ? "" : Number(n.monthly)
+      })); // map終了
+      rebuildNisaRows(); // DOM再構築
+      updateSettlementCalculations(); // 元本・評価額再計算
+      stEl.textContent = `${prev.ym} のNISA内容（${draftNisa.length}件）を引き継ぎました`; // 通知
+    }); // carryNisaBtn終了
 
     function bindCheckTimestamp(checkboxId, labelId) { // チェック時に「入金済：MM/DD HH:mm」を表示
       document.getElementById(checkboxId).addEventListener("change", (e) => { // 変更時
