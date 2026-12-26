@@ -750,11 +750,11 @@
       document.getElementById("advDiffNaru").textContent = yen(diffNaru); // 成過不足
       document.getElementById("advDiffShio").textContent = yen(diffShio); // 汐過不足
 
-      const advTextEl = document.getElementById("advanceSettlementText"); // 精算文言
-      if (diffNaru > 0) { // 成プラス・汐マイナス
-        advTextEl.textContent = `成は汐口座へ${yen(diffNaru)}を入金すること。`;
-      } else if (diffNaru < 0) { // 成マイナス・汐プラス
-        advTextEl.textContent = `汐は成口座へ${yen(Math.abs(diffNaru))}を入金すること。`;
+const advTextEl = document.getElementById("advanceSettlementText"); // 精算文言
+      if (diffNaru > 0) { // 成プラス（成が余分に立替）→ 汐から成へ
+        advTextEl.textContent = `汐が成口座へ${yen(diffNaru)}を入金すること。`;
+      } else if (diffNaru < 0) { // 成マイナス（汐が余分に立替）→ 成から汐へ
+        advTextEl.textContent = `成が汐口座へ${yen(Math.abs(diffNaru))}を入金すること。`;
       } else { // 過不足なし
         advTextEl.textContent = "立て替えの過不足はありません。";
       } // 分岐終了
